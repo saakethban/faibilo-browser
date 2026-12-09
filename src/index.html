@@ -10,46 +10,51 @@
     <div class="app-shell">
       <div class="ambient-glow" id="ambientGlow"></div>
       <header class="chrome">
-        <div class="titlebar">
-          <div class="brand">
-            <span class="brand-mark"><img src="./assets/Faibilo-logo.png" alt=""></span>
-            <span>Faibilo</span>
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="icon-button sidebar-toggle" id="sidebarExpandToggle" title="Expand sidebar" aria-label="Expand sidebar" data-icon="sidebar"></button>
+            <div class="nav-buttons">
+              <button class="icon-button" id="back" title="Back" aria-label="Back" data-icon="arrow-left"></button>
+              <button class="icon-button" id="forward" title="Forward" aria-label="Forward" data-icon="arrow-right"></button>
+              <button class="icon-button" id="reload" title="Reload" aria-label="Reload" data-icon="rotate-cw"></button>
+              <button class="icon-button" id="home" title="Home" aria-label="Home" data-icon="home"></button>
+            </div>
+            <div class="brand">
+              <span class="brand-mark"><img src="./assets/Faibilo-logo.png" alt=""></span>
+              <span class="brand-name">Faibilo</span>
+            </div>
           </div>
-          <div class="tabs" id="tabs"></div>
-          <div class="tab-actions">
-            <button class="tabs-overflow icon-button hidden" id="tabsOverflow" title="Hidden tabs" aria-label="Hidden tabs" data-icon="chevron-down"></button>
-            <button class="new-tab icon-button" id="newTab" title="New tab" aria-label="New tab" data-icon="plus"></button>
+
+          <div class="topbar-center">
+            <form class="omnibox" id="omniboxForm">
+              <span class="security icon-slot" id="security" data-icon="search"></span>
+              <input id="address" autocomplete="off" spellcheck="false" placeholder="Search with Google or enter address" />
+              <button class="icon-button" id="go" title="Go" aria-label="Go" data-icon="corner-down-left"></button>
+              <div class="search-suggestions" id="omniboxSuggestions"></div>
+            </form>
           </div>
-          <div class="window-actions">
-            <button class="icon-button" id="minimize" aria-label="Minimize" data-icon="minus"></button>
-            <button class="icon-button" id="maximize" aria-label="Maximize" data-icon="square"></button>
-            <button class="icon-button" id="close" aria-label="Close" data-icon="x"></button>
+
+          <div class="topbar-right">
+            <button class="media-disc hidden" id="mediaDisc" type="button" title="Playing media">
+              <span class="media-disc-thumb" id="mediaDiscThumb"></span>
+            </button>
+            <div class="tool-buttons">
+              <button class="icon-button" id="bookmark" title="Bookmark" aria-label="Bookmark" data-icon="star"></button>
+              <button class="icon-button" id="find" title="Find" aria-label="Find" data-icon="search"></button>
+              <button class="icon-button" id="sidePanelToggle" title="Quick Apps" aria-label="Quick Apps" data-icon="sparkles"></button>
+              <button class="icon-button" id="settingsButton" title="Settings" aria-label="Settings" data-icon="settings"></button>
+              <button class="icon-button" id="menuButton" title="Menu" aria-label="Menu" data-icon="menu"></button>
+            </div>
+            <div class="window-actions">
+              <button class="icon-button" id="minimize" aria-label="Minimize" data-icon="minus"></button>
+              <button class="icon-button" id="maximize" aria-label="Maximize" data-icon="square"></button>
+              <button class="icon-button" id="close" aria-label="Close" data-icon="x"></button>
+            </div>
           </div>
         </div>
 
-        <div class="toolbar">
-          <div class="nav-buttons">
-            <button class="icon-button" id="back" title="Back" aria-label="Back" data-icon="arrow-left"></button>
-            <button class="icon-button" id="forward" title="Forward" aria-label="Forward" data-icon="arrow-right"></button>
-            <button class="icon-button" id="reload" title="Reload" aria-label="Reload" data-icon="rotate-cw"></button>
-            <button class="icon-button" id="home" title="Home" aria-label="Home" data-icon="home"></button>
-          </div>
-          <form class="omnibox" id="omniboxForm">
-            <span class="security icon-slot" id="security" data-icon="search"></span>
-            <input id="address" autocomplete="off" spellcheck="false" placeholder="Search or enter address" />
-            <button class="icon-button" id="go" title="Go" aria-label="Go" data-icon="corner-down-left"></button>
-            <div class="search-suggestions" id="omniboxSuggestions"></div>
-          </form>
-          <button class="media-disc hidden" id="mediaDisc" type="button" title="Playing media">
-            <span class="media-disc-thumb" id="mediaDiscThumb"></span>
-          </button>
-          <div class="tool-buttons">
-            <button class="icon-button" id="bookmark" title="Bookmark" aria-label="Bookmark" data-icon="star"></button>
-            <button class="icon-button" id="find" title="Find" aria-label="Find" data-icon="search"></button>
-            <button class="icon-button" id="settingsButton" title="Settings" aria-label="Settings" data-icon="settings"></button>
-            <button class="icon-button" id="menuButton" title="Menu" aria-label="Menu" data-icon="more-vertical"></button>
-            <button class="icon-button" id="sidePanelToggle" title="Apps" aria-label="Apps" data-icon="panel-right"></button>
-          </div>
+        <div class="bookmarks-bar" id="bookmarksBar">
+          <div class="bookmarks-bar-items" id="bookmarksBarItems"></div>
         </div>
 
         <div class="findbar hidden" id="findbar">
@@ -61,42 +66,79 @@
       </header>
 
       <main class="workspace">
-        <div class="side-panel-trigger" id="sidePanelTrigger" title="Hover to show apps"></div>
-        <aside class="side-panel" id="sidePanel">
-          <div class="side-panel-header">
-            <div class="side-panel-badge" title="Faibilo Quick Apps">
-              <span class="side-panel-dot"></span>
-              <span class="side-panel-label">APPS</span>
+        <aside class="vertical-sidebar" id="verticalSidebar">
+          <div class="vertical-tabs-section">
+            <div class="tabs" id="tabs"></div>
+            <div class="tab-actions">
+              <button class="new-tab" id="newTab" title="New tab" aria-label="New tab">
+                <span class="icon-slot" data-icon="plus"></span>
+                <span class="rail-label">New tab</span>
+              </button>
+              <button class="tabs-overflow icon-button hidden" id="tabsOverflow" title="Hidden tabs" aria-label="Hidden tabs" data-icon="chevron-down"></button>
             </div>
           </div>
-          <div class="apps-dock">
-            <div id="favoritesList" class="favorite-apps"></div>
-            <button class="favorite-launch add-app-tile" id="addFavoriteButton" title="Add app to sidebar" aria-label="Add app to sidebar">
-              <span class="favorite-icon icon-slot" data-icon="plus"></span>
+
+          <div class="side-panel" id="sidePanel">
+            <div class="side-panel-header">
+              <div class="side-panel-badge" title="Faibilo Quick Apps">
+                <span class="side-panel-dot"></span>
+                <span class="side-panel-label">APPS</span>
+              </div>
+            </div>
+            <div class="apps-dock">
+              <div id="favoritesList" class="favorite-apps"></div>
+              <button class="favorite-launch add-app-tile" id="addFavoriteButton" title="Add app to sidebar" aria-label="Add app to sidebar">
+                <span class="favorite-icon icon-slot" data-icon="plus"></span>
+                <span class="rail-label">Add app</span>
+              </button>
+            </div>
+            <div class="side-panel-footer">
+              <button class="side-dock-dismiss-btn icon-button hidden" id="closeSideWebPanelButton" title="Close sided app" aria-label="Close sided app" data-icon="x-circle"></button>
+            </div>
+          </div>
+
+          <div class="rail-bottom">
+            <button type="button" class="rail-util-btn" id="railBookmarksBtn" title="Bookmarks" aria-label="Bookmarks">
+              <span class="icon-slot" data-icon="star"></span>
+              <span class="rail-label">Bookmarks</span>
+            </button>
+            <button type="button" class="rail-util-btn" id="railAppsBtn" title="Toggle Quick Apps" aria-label="Toggle Quick Apps">
+              <span class="icon-slot" data-icon="sparkles"></span>
+              <span class="rail-label">Quick Apps</span>
+            </button>
+            <button type="button" class="rail-util-btn" id="railHistoryBtn" title="History" aria-label="History">
+              <span class="icon-slot" data-icon="clock"></span>
+              <span class="rail-label">History</span>
+            </button>
+            <button type="button" class="rail-util-btn" id="railShieldsBtn" title="Shields & Ad Block" aria-label="Shields & Ad Block">
+              <span class="icon-slot" data-icon="shield-check"></span>
+              <span class="rail-label">Shields</span>
+            </button>
+            <button type="button" class="rail-util-btn" id="railSettingsBtn" title="Settings" aria-label="Settings">
+              <span class="icon-slot" data-icon="settings"></span>
+              <span class="rail-label">Settings</span>
             </button>
           </div>
-          <div class="side-panel-footer">
-            <button class="side-dock-dismiss-btn icon-button hidden" id="closeSideWebPanelButton" title="Close sided app" aria-label="Close sided app" data-icon="x-circle"></button>
-          </div>
         </aside>
-        <div class="side-web-panel hidden" id="sideWebPanel">
-          <div class="side-web-panel-resize-handle" id="sideWebPanelResizeHandle">
-            <span class="resize-handle-grip"></span>
-          </div>
-          <div class="side-web-panel-header">
-            <div class="side-web-panel-title-wrap">
-              <span class="side-web-panel-dot"></span>
-              <span class="side-web-panel-title" id="sideWebPanelTitle">Sided Page</span>
-            </div>
-            <div class="side-web-panel-actions">
-              <button class="icon-button" id="sideWebPanelOpenTab" title="Open in full tab" data-icon="external-link"></button>
-              <button class="icon-button" id="sideWebPanelReload" title="Reload app" data-icon="rotate-cw"></button>
-              <button class="icon-button" id="sideWebPanelClose" title="Close panel" data-icon="x"></button>
-            </div>
-          </div>
-          <div class="side-web-panel-body" id="sideWebPanelBody"></div>
-        </div>
+
         <section class="browser-area" id="browserArea">
+          <div class="side-web-panel hidden" id="sideWebPanel">
+            <div class="side-web-panel-resize-handle" id="sideWebPanelResizeHandle">
+              <span class="resize-handle-grip"></span>
+            </div>
+            <div class="side-web-panel-header">
+              <div class="side-web-panel-title-wrap">
+                <span class="side-web-panel-dot"></span>
+                <span class="side-web-panel-title" id="sideWebPanelTitle">Sided Page</span>
+              </div>
+              <div class="side-web-panel-actions">
+                <button class="icon-button" id="sideWebPanelOpenTab" title="Open in full tab" data-icon="external-link"></button>
+                <button class="icon-button" id="sideWebPanelReload" title="Reload app" data-icon="rotate-cw"></button>
+                <button class="icon-button" id="sideWebPanelClose" title="Close panel" data-icon="x"></button>
+              </div>
+            </div>
+            <div class="side-web-panel-body" id="sideWebPanelBody"></div>
+          </div>
           <div class="empty-tabs-view hidden" id="emptyTabsView">
             <div class="empty-tabs-card">
               <div class="empty-tabs-glow"></div>
@@ -129,98 +171,126 @@
                 <span class="brand-mark"><img src="./assets/Faibilo-logo.png" alt=""></span>
                 <div>
                   <strong>Settings</strong>
-                  <small>Faibilo control center</small>
+                  <small>faibilo://settings</small>
                 </div>
               </div>
               <button class="settings-nav-item active" data-settings-section="browsing" type="button">
-                <span class="icon-slot" data-icon="search"></span>
-                <span>Browsing</span>
+                <span class="icon-slot" data-icon="compass"></span>
+                <span>General</span>
               </button>
               <button class="settings-nav-item" data-settings-section="appearance" type="button">
-                <span class="icon-slot" data-icon="star"></span>
+                <span class="icon-slot" data-icon="palette"></span>
                 <span>Appearance</span>
               </button>
               <button class="settings-nav-item" data-settings-section="shields" type="button">
                 <span class="icon-slot" data-icon="shield-check"></span>
-                <span>Shields & Ad Block</span>
+                <span>Shields &amp; Ad Block</span>
               </button>
               <button class="settings-nav-item" data-settings-section="downloads" type="button">
-                <span class="icon-slot" data-icon="corner-down-left"></span>
+                <span class="icon-slot" data-icon="download"></span>
                 <span>Downloads</span>
               </button>
               <button class="settings-nav-item" data-settings-section="privacy" type="button">
-                <span class="icon-slot" data-icon="shield-alert"></span>
-                <span>Speed & Privacy</span>
+                <span class="icon-slot" data-icon="zap"></span>
+                <span>Speed &amp; Privacy</span>
               </button>
               <button class="settings-nav-item" data-settings-section="permissions" type="button">
                 <span class="icon-slot" data-icon="lock"></span>
                 <span>Permissions</span>
               </button>
-
               <button class="settings-nav-item" data-settings-section="history" type="button">
-                <span class="icon-slot" data-icon="rotate-cw"></span>
+                <span class="icon-slot" data-icon="clock"></span>
                 <span>History</span>
               </button>
               <button class="settings-nav-item" data-settings-section="playing" type="button">
-                <span class="icon-slot" data-icon="rotate-cw"></span>
-                <span>Playing</span>
+                <span class="icon-slot" data-icon="disc"></span>
+                <span>Media Player</span>
               </button>
-
               <button class="settings-nav-item" data-settings-section="data" type="button">
-                <span class="icon-slot" data-icon="settings"></span>
+                <span class="icon-slot" data-icon="trash"></span>
                 <span>Data</span>
               </button>
               <button class="settings-nav-item" data-settings-section="about" type="button">
                 <span class="icon-slot" data-icon="globe"></span>
-                <span>About</span>
+                <span>About Faibilo</span>
               </button>
-
             </aside>
 
             <div class="settings-content">
               <div class="settings-head">
                 <div>
-                  <h2 id="settingsTitle">Browsing</h2>
+                  <h2 id="settingsTitle">General</h2>
                   <p id="settingsSubtitle">Search, tabs, start page, and sidebar behavior.</p>
                 </div>
-                <button class="icon-button" id="settingsClose" title="Close" data-icon="x"></button>
+                <div class="settings-head-actions">
+                  <div class="settings-search-box">
+                    <span class="icon-slot" data-icon="search"></span>
+                    <input id="settingsSearchInput" type="search" placeholder="Find in Settings" autocomplete="off" spellcheck="false" />
+                    <button type="button" class="settings-search-clear hidden" id="settingsSearchClear" title="Clear search" aria-label="Clear search" data-icon="x"></button>
+                  </div>
+                  <button class="icon-button" id="settingsClose" title="Close Settings" data-icon="x"></button>
+                </div>
+              </div>
+
+              <div class="settings-search-empty hidden" id="settingsSearchEmpty">
+                <span class="icon-slot" data-icon="search"></span>
+                <p>No settings matched "<strong id="settingsSearchQueryText"></strong>".</p>
               </div>
 
               <section class="settings-section active" data-settings-page="browsing">
                 <article class="settings-card">
-                  <h3>Search & Tabs</h3>
-                  <label>
-                    Search engine
+                  <h3>Search &amp; Startup</h3>
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>Default search engine</strong>
+                      <small>Used when searching from the address bar or New Tab page.</small>
+                    </div>
                     <select id="searchEngine">
                       <option value="google">Google</option>
                       <option value="duckduckgo">DuckDuckGo</option>
                       <option value="bing">Bing</option>
                     </select>
-                  </label>
-                  <label>
-                    New tab opens
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>New tabs open with</strong>
+                      <small>Choose what loads whenever you open a new tab.</small>
+                    </div>
                     <select id="homeMode">
                       <option value="start">Faibilo Start</option>
                       <option value="blank">Blank page</option>
                       <option value="custom">Custom page</option>
                     </select>
-                  </label>
-                  <label>
-                    Custom start page
-                    <input id="customHome" placeholder="https://example.com" />
-                  </label>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>Custom start URL</strong>
+                      <small>Used when "New tabs open with" is set to Custom page.</small>
+                    </div>
+                    <input id="customHome" class="setting-control-input" placeholder="https://example.com" />
+                  </div>
                   <label class="toggle-row">
-                    <span>Open bookmarks in new tabs</span>
+                    <div>
+                      <span>Open bookmarks in new tabs</span>
+                      <small>Keep your current tab untouched when launching a bookmark.</small>
+                    </div>
                     <input id="bookmarksNewTab" type="checkbox" />
                   </label>
                   <label class="toggle-row">
-                    <span>Show app sidebar</span>
+                    <div>
+                      <span>Show Quick Apps in sidebar</span>
+                      <small>Display pinned web apps below your vertical tabs.</small>
+                    </div>
                     <input id="showSidebar" type="checkbox" />
                   </label>
-                  <div class="settings-action-row" style="margin-top: 12px;">
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>Sidebar Quick Apps</strong>
+                      <small>Restore the built-in default apps if you removed them.</small>
+                    </div>
                     <button class="secondary-button btn-compact" id="settingsRestoreDefaultAppsBtn" type="button">
                       <span class="icon-slot" data-icon="rotate-cw"></span>
-                      <span>Restore Default Sidebar Apps</span>
+                      <span>Restore Defaults</span>
                     </button>
                   </div>
                 </article>
@@ -248,20 +318,20 @@
                       </svg>
                       <span>Interactive Onboarding</span>
                     </div>
-                    <span class="tour-version-chip">v0.1.0 Tour</span>
+                    <span class="tour-version-chip">Quick Tour</span>
                   </div>
 
                   <div class="tour-showcase-content">
-                    <h3 class="tour-showcase-title">Discover Faibilo Superpowers</h3>
+                    <h3 class="tour-showcase-title">Discover Faibilo Features</h3>
                     <p class="tour-showcase-desc">
-                      Take a quick 60-second interactive tour to master the desktop Music Disc, unlock right-click shortcuts, try live theme previews, and explore RAM-saving tab sleep.
+                      Take a quick 60-second walkthrough of the Music Disc, vertical tabs, theme presets, and memory-saving sleeping tabs.
                     </p>
                   </div>
 
                   <div class="tour-feature-pills">
                     <span class="tour-pill"><span class="pill-icon">♬</span> Music Disc &amp; Search</span>
                     <span class="tour-pill"><span class="pill-icon">⚡</span> 0ms Instant Tabs</span>
-                    <span class="tour-pill"><span class="pill-icon">🎨</span> Live Theme Switcher</span>
+                    <span class="tour-pill"><span class="pill-icon">🎨</span> Clean Themes</span>
                     <span class="tour-pill"><span class="pill-icon">🛡️</span> Ephemeral Incognito</span>
                   </div>
 
@@ -269,80 +339,90 @@
                     <button class="tour-hero-btn" id="startTourBtn" type="button" onclick="window.startTour &amp;&amp; window.startTour(0)">
                       <div class="tour-btn-glow" aria-hidden="true"></div>
                       <span class="tour-btn-icon-wrap">
-                        <svg class="compass-anim" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg class="compass-anim" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                           <circle cx="12" cy="12" r="10"></circle>
                           <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
                         </svg>
                       </span>
                       <span class="tour-btn-label">Start Interactive Tour</span>
-                      <svg class="arrow-anim" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                      </svg>
                     </button>
-                    <span class="tour-duration-hint">⏱ ~1 minute • Replayable anytime</span>
+                    <span class="tour-duration-hint">~1 minute • Replayable anytime</span>
                   </div>
                 </article>
               </section>
 
               <section class="settings-section" data-settings-page="appearance">
                 <article class="settings-card">
-                  <h3>Customize Browser</h3>
-                  <label>
-                    Theme
+                  <h3>Theme</h3>
+                  <p class="settings-card-copy">Pick a clean, balanced theme for the browser frame and New Tab page.</p>
+                  <div class="theme-cards-grid" id="themeCardsGrid">
+                    <button type="button" class="theme-card-option" data-theme-choice="indigo">
+                      <span class="theme-mini-preview theme-mini-indigo"><i class="mini-bar"></i><i class="mini-rail"></i><i class="mini-dot"></i></span>
+                      <strong>Indigo</strong>
+                      <small>Default</small>
+                    </button>
+                    <button type="button" class="theme-card-option" data-theme-choice="midnight">
+                      <span class="theme-mini-preview theme-mini-midnight"><i class="mini-bar"></i><i class="mini-rail"></i><i class="mini-dot"></i></span>
+                      <strong>Midnight</strong>
+                      <small>Deep Blue</small>
+                    </button>
+                    <button type="button" class="theme-card-option" data-theme-choice="carbon">
+                      <span class="theme-mini-preview theme-mini-carbon"><i class="mini-bar"></i><i class="mini-rail"></i><i class="mini-dot"></i></span>
+                      <strong>Carbon</strong>
+                      <small>Neutral Dark</small>
+                    </button>
+                    <button type="button" class="theme-card-option" data-theme-choice="forest">
+                      <span class="theme-mini-preview theme-mini-forest"><i class="mini-bar"></i><i class="mini-rail"></i><i class="mini-dot"></i></span>
+                      <strong>Forest</strong>
+                      <small>Sage</small>
+                    </button>
+                    <button type="button" class="theme-card-option" data-theme-choice="sunrise">
+                      <span class="theme-mini-preview theme-mini-sunrise"><i class="mini-bar"></i><i class="mini-rail"></i><i class="mini-dot"></i></span>
+                      <strong>Sunrise</strong>
+                      <small>Warm</small>
+                    </button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>Active theme</strong>
+                      <small>Applied across the window shell, sidebar, and New Tab.</small>
+                    </div>
                     <select id="themePreset">
-                      <option value="forest">Forest</option>
+                      <option value="indigo">Indigo (Default)</option>
                       <option value="midnight">Midnight</option>
                       <option value="carbon">Carbon</option>
+                      <option value="forest">Forest</option>
                       <option value="sunrise">Sunrise</option>
                     </select>
-                  </label>
-                  <label>
-                    Accent color
-                    <input id="accentColor" type="color" />
-                  </label>
-                  <label>
-                    UI background color
-                    <input id="componentBgColor" type="color" />
-                  </label>
-                  <label>
-                    Border color
-                    <input id="borderColor" type="color" />
-                  </label>
+                  </div>
                   <label class="toggle-row">
-                    <span>Ambient video glow</span>
+                    <div>
+                      <span>Ambient video glow</span>
+                      <small>Subtle ambient backlight synced with active video playback.</small>
+                    </div>
                     <input id="ambientVideoGlow" type="checkbox" />
                   </label>
-                  <label class="toggle-row">
-                    <span>Auto color from webpage</span>
-                    <input id="autoPageTheme" type="checkbox" />
-                  </label>
-                  <div class="theme-preview">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                  </div>
-                  <div class="preset-actions">
-                    <button id="exportAppearancePreset" type="button">Export preset</button>
-                    <button id="importAppearancePreset" type="button">Import preset</button>
-                    <button id="resetAppearance" type="button">Reset colors</button>
-                    <input id="appearancePresetFile" class="hidden" type="file" accept="application/json,.json" />
-                  </div>
                 </article>
               </section>
 
               <section class="settings-section" data-settings-page="downloads">
                 <article class="settings-card">
                   <h3>Downloads</h3>
-                  <label>
-                    Download location
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>Save files to</strong>
+                      <small>Default folder for downloaded files.</small>
+                    </div>
                     <div class="folder-row">
                       <input id="downloadPath" readonly />
-                      <button id="chooseDownloadPath">Choose</button>
+                      <button id="chooseDownloadPath" type="button">Browse…</button>
                     </div>
-                  </label>
+                  </div>
                   <label class="toggle-row">
-                    <span>Ask where to save each file</span>
+                    <div>
+                      <span>Always ask you where to save files</span>
+                      <small>Show a Save As dialog before starting each download.</small>
+                    </div>
                     <input id="askDownloadLocation" type="checkbox" />
                   </label>
                 </article>
@@ -353,7 +433,6 @@
               </section>
 
               <section class="settings-section" data-settings-page="shields">
-                <!-- Shields Hero & Stats Card -->
                 <article class="settings-card shields-hero-card">
                   <div class="shields-hero-head">
                     <div class="shields-hero-brand">
@@ -374,7 +453,7 @@
                   <div class="shields-stats-grid">
                     <div class="shield-stat-tile">
                       <span class="shield-stat-num" id="statBlockedCount">0</span>
-                      <span class="shield-stat-lbl">Ads & Popups Blocked</span>
+                      <span class="shield-stat-lbl">Ads &amp; Popups Blocked</span>
                     </div>
                     <div class="shield-stat-tile">
                       <span class="shield-stat-num" id="statTrackerCount">Protected</span>
@@ -391,29 +470,28 @@
                   </div>
                 </article>
 
-                <!-- Core Protection Toggles -->
                 <article class="settings-card">
                   <h3>Protection Controls</h3>
                   <label class="toggle-row">
                     <div>
                       <span>Block Advertisements</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Stops banner ads, video overlays, and sponsored marketing units across all sites.</small>
+                      <small>Stops banner ads, video overlays, and sponsored marketing units across all sites.</small>
                     </div>
                     <input id="blockAds" type="checkbox" />
                   </label>
 
                   <label class="toggle-row">
                     <div>
-                      <span>Block Popups & Popunders</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Prevents deceptive new windows, click-jacking traps, and redirect loops.</small>
+                      <span>Block Popups &amp; Popunders</span>
+                      <small>Prevents deceptive new windows, click-jacking traps, and redirect loops.</small>
                     </div>
                     <input id="blockPopups" type="checkbox" />
                   </label>
 
                   <label class="toggle-row">
                     <div>
-                      <span>Block Trackers & Telemetry</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Blocks analytics beacons, device fingerprinting, and third-party tracking scripts.</small>
+                      <span>Block Trackers &amp; Telemetry</span>
+                      <small>Blocks analytics beacons, device fingerprinting, and third-party tracking scripts.</small>
                     </div>
                     <input id="blockTrackers" type="checkbox" />
                   </label>
@@ -421,7 +499,7 @@
                   <label class="toggle-row">
                     <div>
                       <span>Auto-Skip Video Ads</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Instantly fast-forwards and clicks skip on YouTube and HTML5 video players.</small>
+                      <small>Instantly fast-forwards and clicks skip on YouTube and HTML5 video players.</small>
                     </div>
                     <input id="autoSkipVideoAds" type="checkbox" />
                   </label>
@@ -429,21 +507,18 @@
                   <label class="toggle-row">
                     <div>
                       <span>Cosmetic Element Hiding</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Collapses empty ad frames and cleans up whitespace left by blocked banners.</small>
+                      <small>Collapses empty ad frames and cleans up whitespace left by blocked banners.</small>
                     </div>
                     <input id="cosmeticFiltering" type="checkbox" />
                   </label>
                 </article>
 
-                <!-- Customizations: Whitelist & Custom Rules -->
                 <article class="settings-card">
                   <h3>Shield Customizations</h3>
-                  
-                  <!-- Whitelist -->
                   <div class="shield-custom-group">
                     <div class="shield-group-head">
                       <strong>Whitelisted Websites</strong>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Shields will be paused on these trusted domains.</small>
+                      <small>Shields will be paused on these trusted domains.</small>
                     </div>
                     <div class="shield-input-row">
                       <input id="whitelistInput" type="text" placeholder="e.g. example.com or news.site" />
@@ -454,11 +529,10 @@
 
                   <div class="shield-divider"></div>
 
-                  <!-- Custom Rules -->
                   <div class="shield-custom-group">
                     <div class="shield-group-head">
                       <strong>Custom Block Rules</strong>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Block specific domains, keywords, or URL query parameters.</small>
+                      <small>Block specific domains, keywords, or URL query parameters.</small>
                     </div>
                     <div class="shield-input-row">
                       <input id="customBlockInput" type="text" placeholder="e.g. popnetwork.com or bad-ad-tracker" />
@@ -471,33 +545,36 @@
 
               <section class="settings-section" data-settings-page="privacy">
                 <article class="settings-card">
-                  <h3>Performance & Memory Saver</h3>
+                  <h3>Performance &amp; Memory Saver</h3>
                   <label class="toggle-row">
                     <div>
                       <span>Sleeping tabs (Memory Saver)</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Puts inactive background tabs to sleep after a period of inactivity to free CPU and memory. Instantly wakes up when clicked.</small>
+                      <small>Puts inactive background tabs to sleep to free CPU and memory. Instantly wakes up when clicked.</small>
                     </div>
                     <input id="sleepingTabs" type="checkbox" />
                   </label>
-                  <label id="sleepingTabsTimeoutRow">
-                    Put inactive tabs to sleep after
+                  <div class="setting-row" id="sleepingTabsTimeoutRow">
+                    <div class="setting-row-copy">
+                      <strong>Put inactive tabs to sleep after</strong>
+                      <small>Idle delay before background tabs are suspended.</small>
+                    </div>
                     <select id="sleepingTabsTimeout">
                       <option value="5">5 minutes</option>
                       <option value="15" selected>15 minutes (recommended)</option>
                       <option value="30">30 minutes</option>
                       <option value="60">1 hour</option>
                     </select>
-                  </label>
+                  </div>
                   <label class="toggle-row">
                     <div>
                       <span>UI Efficiency Mode</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Reduces heavy background blur filters and complex shadows in the browser shell to maximize responsiveness on integrated GPUs.</small>
+                      <small>Reduces blur filters and shadows in the browser shell to maximize responsiveness on integrated GPUs.</small>
                     </div>
                     <input id="efficiencyMode" type="checkbox" />
                   </label>
                   <div class="memory-trim-row">
                     <div>
-                      <strong style="font-size:13px; color:var(--text);">Working Set Cache</strong>
+                      <strong style="font-size:13.5px; color:var(--text);">Working Set Cache</strong>
                       <p id="memoryTrimStatus" style="margin:2px 0 0 0; font-size:12px; color:var(--muted);">Release unused RAM and cached data immediately.</p>
                     </div>
                     <button class="primary-button btn-compact" id="trimMemoryBtn" type="button">Free up memory</button>
@@ -505,25 +582,25 @@
                 </article>
 
                 <article class="settings-card">
-                  <h3>Speed & Privacy</h3>
+                  <h3>Speed &amp; Privacy</h3>
                   <label class="toggle-row">
                     <div>
                       <span>Fast mode</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Pre-compiles V8 scripts, prioritizes foreground tabs, and enables aggressive background throttling.</small>
+                      <small>Pre-compiles V8 scripts, prioritizes foreground tabs, and enables aggressive background throttling.</small>
                     </div>
                     <input id="fastMode" type="checkbox" />
                   </label>
                   <label class="toggle-row">
                     <div>
-                      <span>Predictive hover loading (Instant page prefetch)</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Predicts and preconnects to destinations when hovering over buttons, bookmarks, and links for near-instant navigation.</small>
+                      <span>Predictive hover loading</span>
+                      <small>Preconnects to destinations when hovering over buttons, bookmarks, and links.</small>
                     </div>
                     <input id="predictivePreload" type="checkbox" />
                   </label>
                   <label class="toggle-row">
                     <div>
                       <span>Save browsing history</span>
-                      <small style="display:block; color:var(--muted); font-size:12px;">Stores visited websites locally for search and quick access.</small>
+                      <small>Stores visited websites locally for search and quick access.</small>
                     </div>
                     <input id="saveHistory" type="checkbox" />
                   </label>
@@ -531,8 +608,8 @@
                   <div class="shield-redirect-card">
                     <span class="icon-slot" data-icon="shield-check"></span>
                     <div>
-                      <strong>Ad & Popup Blocker has its own section</strong>
-                      <p>Full customization, popup shields, auto video skipper, and whitelisting are now in <button type="button" id="goToShieldsBtn" class="inline-link-btn">Shields & Ad Block</button>.</p>
+                      <strong>Ad &amp; Popup Blocker has its own section</strong>
+                      <p>Full customization, popup shields, auto video skipper, and whitelisting are in <button type="button" id="goToShieldsBtn" class="inline-link-btn">Shields &amp; Ad Block</button>.</p>
                     </div>
                   </div>
                 </article>
@@ -541,18 +618,26 @@
               <section class="settings-section" data-settings-page="permissions">
                 <article class="settings-card permissions-card">
                   <h3>Site Permissions</h3>
-                  <p>Manage sites that Faibilo remembers for camera, microphone, location, notifications, push messages, and other access.</p>
+                  <p>Manage sites that Faibilo remembers for camera, microphone, location, notifications, and other access.</p>
                   <div id="permissionsList" class="panel-list empty-list"></div>
-                  <button id="clearPermissions" type="button">Clear all site permissions</button>
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>Reset permissions</strong>
+                      <small>Remove all saved per-site permission decisions.</small>
+                    </div>
+                    <button id="clearPermissions" type="button">Clear all permissions</button>
+                  </div>
                 </article>
               </section>
 
               <section class="settings-section" data-settings-page="playing">
                 <article class="settings-card">
                   <h3>Media Mini-Player</h3>
-                  <p>Configure the desktop media disk widget that appears when a video or audio is playing.</p>
                   <label class="toggle-row">
-                    <span>Show desktop media disk</span>
+                    <div>
+                      <span>Show desktop media disk</span>
+                      <small>Display the floating vinyl mini-player when video or audio is playing.</small>
+                    </div>
                     <input id="desktopMediaDisk" type="checkbox" />
                   </label>
                 </article>
@@ -568,19 +653,42 @@
 
               <section class="settings-section" data-settings-page="data">
                 <article class="settings-card">
-                  <h3>Data</h3>
-                  <button id="clearHistory">Clear history</button>
-                  <button id="clearDownloads">Clear downloads list</button>
-                  <button id="clearBookmarks">Clear bookmarks</button>
+                  <h3>Clear Browsing Data</h3>
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>Browsing history</strong>
+                      <small>Remove all visited page entries stored on this device.</small>
+                    </div>
+                    <button id="clearHistory" type="button">Clear history</button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>Downloads list</strong>
+                      <small>Clear the recent downloads list (files on disk are not deleted).</small>
+                    </div>
+                    <button id="clearDownloads" type="button">Clear downloads</button>
+                  </div>
+                  <div class="setting-row">
+                    <div class="setting-row-copy">
+                      <strong>Bookmarks</strong>
+                      <small>Remove all saved bookmarks from the bookmarks bar and menu.</small>
+                    </div>
+                    <button id="clearBookmarks" type="button">Clear bookmarks</button>
+                  </div>
                 </article>
               </section>
 
               <section class="settings-section" data-settings-page="about">
                 <article class="settings-card about-card">
-                  <h3>About Faibilo</h3>
-                  <p>Faibilo is a fast desktop browser with tabs, bookmarks, history, downloads, page search, zoom shortcuts, media controls, and a clean workspace.</p>
+                  <div class="about-hero">
+                    <img src="./assets/Faibilo-logo.png" alt="Faibilo" class="about-logo" />
+                    <div>
+                      <h3>Faibilo Browser</h3>
+                      <p>Fast, clean desktop browsing with vertical tabs, built-in shields, and low-memory tab sleeping.</p>
+                    </div>
+                  </div>
                   <dl class="about-meta">
-                    <div><dt>Version</dt><dd id="aboutVersion">1.0.0</dd></div>
+                    <div><dt>Version</dt><dd id="aboutVersion">2.0.1</dd></div>
                     <div><dt>Developer</dt><dd>GRSNSSS (Saaketh)</dd></div>
                     <div><dt>Publisher</dt><dd>VenoxBhs</dd></div>
                   </dl>
@@ -603,9 +711,13 @@
                   </div>
                 </article>
                 <article class="settings-card about-card">
-                  <h3>Support Us</h3>
-                  <p>Join the Discord to suggest updates, request new features, and report bugs.</p>
-                  <button class="join-button" id="joinDiscord">Join Discord</button>
+                  <div class="setting-row" style="border-top:0; padding-top:0;">
+                    <div class="setting-row-copy">
+                      <strong>Community &amp; Support</strong>
+                      <small>Join the Discord to suggest updates, request features, and report bugs.</small>
+                    </div>
+                    <button class="join-button" id="joinDiscord" type="button">Join Discord</button>
+                  </div>
                 </article>
               </section>
             </div>
@@ -830,7 +942,7 @@
           <div class="update-toast-content">
             <div class="update-toast-title-row">
               <strong>Update Ready to Install</strong>
-              <span class="update-toast-badge" id="updateToastBadge">v1.1.2</span>
+              <span class="update-toast-badge" id="updateToastBadge">v2.0.1</span>
             </div>
             <p class="update-toast-desc" id="updateToastDesc">A new version was downloaded in the background. Click to restart &amp; install.</p>
           </div>

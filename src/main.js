@@ -81,10 +81,10 @@ let appSettings = {
   fastMode: true,
   launchAtStartup: false,
   desktopMediaDisk: true,
-  themePreset: 'forest',
-  accentColor: '#8be2bf',
-  componentBgColor: '#151d19',
-  borderColor: '#2f4039'
+  themePreset: 'indigo',
+  accentColor: '#b69eff',
+  componentBgColor: '#1c1d3b',
+  borderColor: '#2f3258'
 };
 
 let sitePermissions = [];
@@ -1603,7 +1603,7 @@ app.whenReady().then(async () => {
   if (process.platform === 'darwin') {
     app.setAboutPanelOptions({
       applicationName: 'Faibilo',
-      applicationVersion: '1.0.0',
+      applicationVersion: '2.0.1',
       copyright: 'Copyright © 2026 VenoxBhs. Developer: GRSNSSS (Saaketh).',
       credits: 'Developer: GRSNSSS (Saaketh)\nPublisher: VenoxBhs'
     });
@@ -1876,10 +1876,10 @@ ipcMain.handle('settings:update', (_event, nextSettings) => {
 
   if (mediaWindow && !mediaWindow.isDestroyed()) {
     mediaWindow.webContents.send('media:appearance', {
-      themePreset: appSettings.themePreset || 'forest',
-      accentColor: appSettings.accentColor || '#8be2bf',
-      componentBgColor: appSettings.componentBgColor || '#151d19',
-      borderColor: appSettings.borderColor || '#2f4039'
+      themePreset: appSettings.themePreset || 'indigo',
+      accentColor: appSettings.accentColor || '#b69eff',
+      componentBgColor: appSettings.componentBgColor || '#1c1d3b',
+      borderColor: appSettings.borderColor || '#2f3258'
     });
   }
 
@@ -2049,10 +2049,10 @@ function createMediaWindow() {
   mediaWindow.webContents.on('did-finish-load', () => {
     mediaWindow?.webContents.send('media:state', mediaState);
     mediaWindow?.webContents.send('media:appearance', {
-      themePreset: appSettings.themePreset || 'forest',
-      accentColor: appSettings.accentColor || '#8be2bf',
-      componentBgColor: appSettings.componentBgColor || '#151d19',
-      borderColor: appSettings.borderColor || '#2f4039'
+      themePreset: appSettings.themePreset || 'indigo',
+      accentColor: appSettings.accentColor || '#b69eff',
+      componentBgColor: appSettings.componentBgColor || '#1c1d3b',
+      borderColor: appSettings.borderColor || '#2f3258'
     });
   });
 
@@ -2162,10 +2162,10 @@ ipcMain.on('media:drag', (event, { dx, dy }) => {
 });
 
 ipcMain.handle('media:get-appearance', () => ({
-  themePreset: appSettings.themePreset || 'forest',
-  accentColor: appSettings.accentColor || '#8be2bf',
-  componentBgColor: appSettings.componentBgColor || '#151d19',
-  borderColor: appSettings.borderColor || '#2f4039'
+  themePreset: appSettings.themePreset || 'indigo',
+  accentColor: appSettings.accentColor || '#b69eff',
+  componentBgColor: appSettings.componentBgColor || '#1c1d3b',
+  borderColor: appSettings.borderColor || '#2f3258'
 }));
 
 ipcMain.on('media:appearance-update', (_event, appearance) => {
@@ -2177,10 +2177,10 @@ ipcMain.on('media:appearance-update', (_event, appearance) => {
   saveSettings();
   if (mediaWindow && !mediaWindow.isDestroyed()) {
     mediaWindow.webContents.send('media:appearance', {
-      themePreset: appSettings.themePreset || 'forest',
-      accentColor: appSettings.accentColor || '#8be2bf',
-      componentBgColor: appSettings.componentBgColor || '#151d19',
-      borderColor: appSettings.borderColor || '#2f4039'
+      themePreset: appSettings.themePreset || 'indigo',
+      accentColor: appSettings.accentColor || '#b69eff',
+      componentBgColor: appSettings.componentBgColor || '#1c1d3b',
+      borderColor: appSettings.borderColor || '#2f3258'
     });
   }
 });

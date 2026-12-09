@@ -1,4 +1,5 @@
 const HOME_URL = 'faibilo://start';
+const SETTINGS_URL = 'faibilo://settings';
 const START_PAGE_URL = new URL('./start.html', window.location.href).href;
 const SEARCH_URL = 'https://www.google.com/search?q=';
 
@@ -35,11 +36,17 @@ const STORAGE_KEYS = {
   quickLinks: 'faibilo.quickLinks'
 };
 
+const THEME_PRESET_PALETTES = {
+  indigo: { accentColor: '#b69eff', componentBgColor: '#1c1d3b', borderColor: '#2f3258' },
+  forest: { accentColor: '#6ee7b7', componentBgColor: '#151d19', borderColor: '#2b3d35' },
+  midnight: { accentColor: '#7aa7ff', componentBgColor: '#11182b', borderColor: '#263455' },
+  carbon: { accentColor: '#dadde2', componentBgColor: '#181a1c', borderColor: '#2c3035' },
+  sunrise: { accentColor: '#ffb15d', componentBgColor: '#211814', borderColor: '#453229' }
+};
+
 const DEFAULT_APPEARANCE = {
-  themePreset: 'forest',
-  accentColor: '#00ff99',
-  componentBgColor: '#15171e',
-  borderColor: '#31502b'
+  themePreset: 'indigo',
+  ...THEME_PRESET_PALETTES.indigo
 };
 
 const ICONS = {
@@ -49,12 +56,14 @@ const ICONS = {
   'camera': '<path d="M14.5 4 16 7h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4l1.5-3z"/><circle cx="12" cy="13" r="3"/>',
   'chevron-down': '<path d="m6 9 6 6 6-6"/>',
   'chevron-up': '<path d="m18 15-6-6-6 6"/>',
+  'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   'corner-down-left': '<path d="m9 10-5 5 5 5"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>',
   'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   'globe': '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 0 20"/><path d="M12 2a15.3 15.3 0 0 0 0 20"/>',
   'home': '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/>',
   'lock': '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   'map-pin': '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  'menu': '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
   'mic': '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
   'minus': '<path d="M5 12h14"/>',
   'panel-right': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
@@ -65,6 +74,9 @@ const ICONS = {
   'shield': '<path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z"/>',
   'shield-check': '<path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z"/><path d="m9 12 2 2 4-4"/>',
   'shield-alert': '<path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+  'sidebar': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  'sparkles': '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
+  'trash': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
   'square': '<rect x="6" y="6" width="12" height="12" rx="1"/>',
   'screen': '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
   'star': '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/>',
@@ -296,19 +308,14 @@ function persistSettings(nextSettings = {}) {
     blockedCount: settings.blockedCount,
     desktopMediaDisk: settings.desktopMediaDisk,
     launchAtStartup: settings.launchAtStartup,
-    themePreset: settings.themePreset,
-    accentColor: settings.accentColor,
-    componentBgColor: settings.componentBgColor,
-    borderColor: settings.borderColor
+    themePreset: settings.themePreset
   });
   applyAppearance();
-  if (['themePreset', 'accentColor', 'componentBgColor', 'borderColor'].some((key) => key in nextSettings)) {
+  if ('themePreset' in nextSettings) {
     refreshHomeTabsAppearance();
-  }
-  if ('ambientVideoGlow' in nextSettings) updateAmbientGlow();
-  if ('autoPageTheme' in nextSettings || ['themePreset', 'accentColor', 'componentBgColor', 'borderColor'].some((key) => key in nextSettings)) {
     updatePageTheme();
   }
+  if ('ambientVideoGlow' in nextSettings) updateAmbientGlow();
   updateSidebarVisibility();
 }
 
@@ -412,6 +419,7 @@ async function updateMediaDisc() {
   if (activeMediaTab && activeMedia) {
     currentMediaTabId = activeMediaTab.id;
     mediaDisc.classList.remove('hidden');
+    mediaDisc.classList.toggle('playing', Boolean(activeMedia.playing));
     mediaDisc.title = `${activeMedia.playing ? 'Playing' : 'Paused'}: ${activeMedia.title}`;
     if (activeMedia.thumbnail) mediaDiscThumb.style.backgroundImage = `url("${activeMedia.thumbnail.replace(/"/g, '%22')}")`;
     else mediaDiscThumb.style.backgroundImage = activeMediaTab.favicon ? `url("${activeMediaTab.favicon}")` : '';
@@ -436,6 +444,7 @@ async function updateMediaDisc() {
   } else {
     currentMediaTabId = null;
     mediaDisc.classList.add('hidden');
+    mediaDisc.classList.remove('playing');
 
     window.faibilo.sendMediaState({
       playing: false,
@@ -445,20 +454,21 @@ async function updateMediaDisc() {
 }
 
 function applyAppearance() {
-  document.documentElement.dataset.theme = settings.themePreset || 'forest';
-  document.documentElement.style.setProperty('--accent', sanitizeThemeColor(settings.accentColor, '#00ff99'));
-  document.documentElement.style.setProperty('--component-bg', sanitizeThemeColor(settings.componentBgColor, '#15171e'));
-  const border = sanitizeThemeColor(settings.borderColor, '#31502b');
-  document.documentElement.style.setProperty('--border-color', border);
-  document.documentElement.style.setProperty('--line', border);
+  const preset = THEME_PRESET_PALETTES[settings.themePreset] ? settings.themePreset : 'indigo';
+  const palette = THEME_PRESET_PALETTES[preset];
+  document.documentElement.dataset.theme = preset;
+  document.documentElement.style.removeProperty('--accent');
+  document.documentElement.style.removeProperty('--component-bg');
+  document.documentElement.style.removeProperty('--border-color');
+  document.documentElement.style.removeProperty('--line');
   document.body.classList.toggle('efficiency-mode', Boolean(settings.efficiencyMode));
 
   if (window.faibilo?.sendMediaAppearance) {
     window.faibilo.sendMediaAppearance({
-      themePreset: settings.themePreset || 'forest',
-      accentColor: sanitizeThemeColor(settings.accentColor, '#00ff99'),
-      componentBgColor: sanitizeThemeColor(settings.componentBgColor, '#15171e'),
-      borderColor: border
+      themePreset: preset,
+      accentColor: palette.accentColor,
+      componentBgColor: palette.componentBgColor,
+      borderColor: palette.borderColor
     });
   }
 }
@@ -477,9 +487,10 @@ function updatePageTheme() {
   applyAppearance();
 }
 
-function setAmbientState(active, color = settings.accentColor || '#00ff99') {
+function setAmbientState(active, color) {
+  const presetPalette = THEME_PRESET_PALETTES[settings.themePreset] || THEME_PRESET_PALETTES.indigo;
   ambientGlow.classList.toggle('active', Boolean(active && settings.ambientVideoGlow));
-  ambientGlow.style.setProperty('--ambient-color', color);
+  ambientGlow.style.setProperty('--ambient-color', color || presetPalette.accentColor);
 }
 
 async function sampleTabVideo(tab) {
@@ -537,7 +548,7 @@ async function updateAmbientGlow() {
     if (!tab?.media?.playing) continue;
     const sample = await sampleTabVideo(tab);
     if (!sample) continue;
-    setAmbientState(true, sample.color || settings.accentColor || '#00ff99');
+    setAmbientState(true, sample.color);
     return;
   }
   setAmbientState(false);
@@ -640,11 +651,74 @@ function sanitizeThemeColor(value, fallback) {
   return fallback;
 }
 
+const SETTINGS_SECTION_ALIASES = {
+  general: 'browsing',
+  browsing: 'browsing',
+  appearance: 'appearance',
+  theme: 'appearance',
+  themes: 'appearance',
+  shields: 'shields',
+  adblock: 'shields',
+  downloads: 'downloads',
+  privacy: 'privacy',
+  speed: 'privacy',
+  performance: 'privacy',
+  permissions: 'permissions',
+  history: 'history',
+  playing: 'playing',
+  media: 'playing',
+  data: 'data',
+  about: 'about'
+};
+
+let currentSettingsSection = 'browsing';
+
+function settingsUrlForSection(section = 'browsing') {
+  const normalized = SETTINGS_SECTION_ALIASES[String(section || '').toLowerCase()] || 'browsing';
+  return normalized === 'browsing' ? SETTINGS_URL : `${SETTINGS_URL}/${normalized}`;
+}
+
+function parseInternalSettingsUrl(rawUrl) {
+  const raw = String(rawUrl || '').trim();
+  if (!raw) return null;
+  const lower = raw.toLowerCase();
+
+  if (lower.startsWith('about:')) {
+    const rest = lower.slice('about:'.length);
+    const [head, hash] = rest.split('#');
+    if (head === 'preferences' || head === 'settings' || head === 'config') {
+      return { section: SETTINGS_SECTION_ALIASES[hash] || 'browsing' };
+    }
+    if (SETTINGS_SECTION_ALIASES[head]) {
+      return { section: SETTINGS_SECTION_ALIASES[head] };
+    }
+    return null;
+  }
+
+  if (lower.startsWith('faibilo://')) {
+    const rest = lower.slice('faibilo://'.length);
+    const [pathPart, hashPart] = rest.split('#');
+    const segments = pathPart.split('/').filter(Boolean);
+    const host = segments[0] || '';
+    const sub = segments[1] || hashPart || '';
+    if (host === 'settings' || host === 'preferences') {
+      return { section: SETTINGS_SECTION_ALIASES[sub] || 'browsing' };
+    }
+    if (host !== 'start' && SETTINGS_SECTION_ALIASES[host]) {
+      return { section: SETTINGS_SECTION_ALIASES[host] };
+    }
+  }
+
+  return null;
+}
+
 function normalizeInput(value) {
   let input = value.trim();
   if (!input) return HOME_URL;
   input = input.replace(/^["']|["']$/g, '').trim();
   if (input === HOME_URL || input === START_PAGE_URL || isStartPageUrl(input)) return HOME_URL;
+  const internalSettings = parseInternalSettingsUrl(input);
+  if (internalSettings) return settingsUrlForSection(internalSettings.section);
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) return input;
   if (/^[a-zA-Z]:[\\/]/.test(input) || input.startsWith('\\\\')) {
     const formatted = input.replace(/\\/g, '/');
@@ -661,22 +735,15 @@ function displayUrl(url) {
 
 function appearanceParams() {
   if (IS_INCOGNITO) {
-    const params = new URLSearchParams({
+    return new URLSearchParams({
       theme: 'midnight',
-      accent: '#c084fc',
-      component: '#130f1a',
-      border: '#2a1a3a',
       incognito: 'true'
-    });
-    return params.toString();
+    }).toString();
   }
-  const params = new URLSearchParams({
-    theme: settings.themePreset || 'forest',
-    accent: sanitizeThemeColor(settings.accentColor, '#00ff99'),
-    component: sanitizeThemeColor(settings.componentBgColor, '#15171e'),
-    border: sanitizeThemeColor(settings.borderColor, '#31502b')
-  });
-  return params.toString();
+  const preset = THEME_PRESET_PALETTES[settings.themePreset] ? settings.themePreset : 'indigo';
+  return new URLSearchParams({
+    theme: preset
+  }).toString();
 }
 
 function webviewUrl(url) {
@@ -907,6 +974,11 @@ function checkIdleTabsSweep() {
 }
 
 function createTab(url = newTabUrl(), activate = true) {
+  const internalSettings = parseInternalSettingsUrl(url);
+  if (internalSettings) {
+    openSettings(internalSettings.section);
+    return tabs.find((t) => t.id === SETTINGS_TAB_ID) || null;
+  }
   if (isExternalAppUrl(url)) {
     window.faibilo.requestAppRedirect?.(url);
     return null;
@@ -920,6 +992,8 @@ function createTab(url = newTabUrl(), activate = true) {
     url,
     favicon: '',
     loading: false,
+    loadProgress: 0,
+    loadCompleting: false,
     loadError: false,
     lastErrorMessage: '',
     canGoBack: false,
@@ -939,8 +1013,11 @@ function createTab(url = newTabUrl(), activate = true) {
   return tab;
 }
 
-function createSettingsTab() {
-  if (tabs.some((tab) => tab.id === SETTINGS_TAB_ID)) {
+function createSettingsTab(section = currentSettingsSection) {
+  const targetUrl = settingsUrlForSection(section);
+  const existing = tabs.find((tab) => tab.id === SETTINGS_TAB_ID);
+  if (existing) {
+    existing.url = targetUrl;
     setActiveTab(SETTINGS_TAB_ID);
     return;
   }
@@ -948,6 +1025,7 @@ function createSettingsTab() {
   const settingsTab = {
     id: SETTINGS_TAB_ID,
     title: 'Settings',
+    url: targetUrl,
     icon: 'settings',
     special: 'settings',
     closing: false
@@ -957,6 +1035,81 @@ function createSettingsTab() {
   applySettingsToForm();
   renderTabs();
   setActiveTab(SETTINGS_TAB_ID);
+}
+
+function updateOmniboxProgress() {
+  const omnibox = $('#omniboxForm');
+  if (!omnibox) return;
+  const tab = activeTab();
+  if (!tab || tab.special === 'settings') {
+    omnibox.classList.remove('is-loading', 'is-completing');
+    omnibox.style.setProperty('--omnibox-progress', '0%');
+    return;
+  }
+  if (tab.loading) {
+    omnibox.classList.remove('is-completing');
+    omnibox.classList.add('is-loading');
+    const pct = Math.max(8, Math.min(96, Math.round(tab.loadProgress || 12)));
+    omnibox.style.setProperty('--omnibox-progress', `${pct}%`);
+  } else if (tab.loadCompleting) {
+    omnibox.classList.remove('is-loading');
+    omnibox.classList.add('is-completing');
+    omnibox.style.setProperty('--omnibox-progress', '100%');
+  } else {
+    omnibox.classList.remove('is-loading', 'is-completing');
+    omnibox.style.setProperty('--omnibox-progress', '0%');
+  }
+}
+
+function clearTabProgressTimers(tab) {
+  if (!tab) return;
+  if (tab._progressTimer) {
+    clearInterval(tab._progressTimer);
+    tab._progressTimer = null;
+  }
+  if (tab._completeTimer) {
+    clearTimeout(tab._completeTimer);
+    tab._completeTimer = null;
+  }
+}
+
+function startTabLoadProgress(tab) {
+  clearTabProgressTimers(tab);
+  tab.loadCompleting = false;
+  tab.loadProgress = 14;
+  tab._progressTimer = setInterval(() => {
+    if (!tab.loading) {
+      clearInterval(tab._progressTimer);
+      tab._progressTimer = null;
+      return;
+    }
+    const target = 90;
+    const step = Math.max(0.8, (target - (tab.loadProgress || 0)) * 0.14);
+    tab.loadProgress = Math.min(target, (tab.loadProgress || 0) + step);
+    if (tab.id === activeTabId) updateOmniboxProgress();
+  }, 200);
+  if (tab.id === activeTabId) updateOmniboxProgress();
+}
+
+function advanceTabLoadProgress(tab, minPercent) {
+  if (!tab || !tab.loading) return;
+  if ((tab.loadProgress || 0) < minPercent) {
+    tab.loadProgress = minPercent;
+    if (tab.id === activeTabId) updateOmniboxProgress();
+  }
+}
+
+function finishTabLoadProgress(tab) {
+  clearTabProgressTimers(tab);
+  tab.loadProgress = 100;
+  tab.loadCompleting = true;
+  if (tab.id === activeTabId) updateOmniboxProgress();
+  tab._completeTimer = setTimeout(() => {
+    tab._completeTimer = null;
+    tab.loadCompleting = false;
+    tab.loadProgress = 0;
+    if (tab.id === activeTabId) updateOmniboxProgress();
+  }, 260);
 }
 
 function bindWebview(tab) {
@@ -969,12 +1122,22 @@ function bindWebview(tab) {
     tab.loading = true;
     tab.loadError = false;
     tab.lastErrorMessage = '';
+    startTabLoadProgress(tab);
     updateChrome();
     renderTabs();
   });
 
+  tab.webview.addEventListener('did-start-navigation', (event) => {
+    if (event?.isMainFrame !== false) advanceTabLoadProgress(tab, 28);
+  });
+
+  tab.webview.addEventListener('dom-ready', () => {
+    advanceTabLoadProgress(tab, 76);
+  });
+
   tab.webview.addEventListener('did-stop-loading', () => {
     tab.loading = false;
+    finishTabLoadProgress(tab);
     tab.canGoBack = tab.webview.canGoBack();
     tab.canGoForward = tab.webview.canGoForward();
     syncNavigation(tab);
@@ -994,6 +1157,7 @@ function bindWebview(tab) {
     const isAbort = event?.errorCode === -3 || /aborted/i.test(event?.errorDescription || '');
     if (isAbort) return;
     tab.loading = false;
+    finishTabLoadProgress(tab);
     tab.loadError = true;
     tab.lastErrorMessage = event?.errorDescription || 'This page could not be loaded.';
     tab.title = 'Page unavailable';
@@ -1084,6 +1248,11 @@ function syncNavigation(tab) {
 }
 
 function navigateTab(tab, url) {
+  const internalSettings = parseInternalSettingsUrl(url);
+  if (internalSettings) {
+    openSettings(internalSettings.section);
+    return;
+  }
   if (isExternalAppUrl(url)) {
     let tabOrigin = '';
     try { tabOrigin = new URL(tab?.url).origin; } catch {}
@@ -1200,6 +1369,7 @@ function closeTab(id) {
       });
       closedTabs = closedTabs.slice(-8);
     }
+    if (removed) clearTabProgressTimers(removed);
     if (removed && removed.webview) {
       try {
         removed.webview.remove();
@@ -1257,6 +1427,14 @@ function bindTabsContainerEvents() {
     }
   });
 
+  tabsEl.addEventListener('auxclick', (event) => {
+    if (event.button !== 1) return;
+    const tabBtn = event.target.closest('.tab');
+    if (!tabBtn) return;
+    event.preventDefault();
+    closeTab(tabBtn.dataset.tabId);
+  });
+
   tabsEl.addEventListener('dragstart', (event) => {
     const tabBtn = event.target.closest('.tab');
     if (!tabBtn) return;
@@ -1269,7 +1447,8 @@ function bindTabsContainerEvents() {
   tabsEl.addEventListener('dragend', (event) => {
     const tabBtn = event.target.closest('.tab');
     if (tabBtn) tabBtn.classList.remove('dragging');
-    if (draggedTabId && event.clientY > 120) detachTab(draggedTabId);
+    const railRight = $('#verticalSidebar')?.getBoundingClientRect().right || 52;
+    if (draggedTabId && event.clientX > railRight + 140) detachTab(draggedTabId);
     draggedTabId = null;
   });
 
@@ -1392,22 +1571,13 @@ function scheduleTabsRender() {
 }
 
 function updateTabsOverflow() {
-  const availableWidth = tabsEl.clientWidth;
   const tabButtons = Array.from(tabsEl.querySelectorAll('.tab'));
-  let usedWidth = 0;
   hiddenTabIds = [];
-
   tabButtons.forEach((button) => {
-    const tabId = button.dataset.tabId;
-    const gap = usedWidth ? 5 : 0;
-    usedWidth += button.offsetWidth + gap;
-    const isHidden = usedWidth > availableWidth;
-    button.classList.toggle('overflowed', isHidden);
-    if (isHidden) hiddenTabIds.push(tabId);
+    button.classList.remove('overflowed');
   });
-
-  tabsOverflowButton.classList.toggle('hidden', !hiddenTabIds.length);
-  if (!hiddenTabIds.length) tabsMenu.classList.add('hidden');
+  tabsOverflowButton.classList.add('hidden');
+  tabsMenu.classList.add('hidden');
   renderTabsMenu();
 }
 
@@ -1443,7 +1613,20 @@ function setIcon(element, name) {
   element.innerHTML = icon(name);
 }
 
+function updateOmniboxPlaceholder() {
+  if (!address) return;
+  if (IS_INCOGNITO) {
+    address.placeholder = 'Search privately or enter address';
+    return;
+  }
+  const names = { google: 'Google', duckduckgo: 'DuckDuckGo', bing: 'Bing' };
+  const engineName = names[settings.searchEngine] || 'Google';
+  address.placeholder = `Search with ${engineName} or enter address`;
+}
+
 function updateChrome() {
+  updateOmniboxPlaceholder();
+  updateOmniboxProgress();
   const tab = activeTab();
   if (!tab) {
     address.value = '';
@@ -1459,7 +1642,7 @@ function updateChrome() {
   }
   updateEmptyStateVisibility();
   if (tab.special === 'settings') {
-    address.value = '';
+    address.value = tab.url || settingsUrlForSection(currentSettingsSection);
     setIcon(security, 'settings');
     setIcon(reloadButton, 'rotate-cw');
     $('#back').disabled = true;
@@ -1505,7 +1688,49 @@ function toggleBookmark() {
   }
   writeStore(STORAGE_KEYS.bookmarks, bookmarks);
   scheduleLibraryRender();
+  renderBookmarksBar();
   updateChrome();
+}
+
+function renderBookmarksBar() {
+  const container = $('#bookmarksBarItems');
+  if (!container) return;
+  container.innerHTML = '';
+
+  if (!bookmarks.length) {
+    const emptyBtn = document.createElement('button');
+    emptyBtn.type = 'button';
+    emptyBtn.className = 'bookmarks-bar-empty';
+    emptyBtn.innerHTML = `${icon('star')}<span>Bookmark pages with ★ to pin them here</span>`;
+    emptyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleBookmarksMenu();
+    });
+    container.appendChild(emptyBtn);
+    return;
+  }
+
+  bookmarks.slice(0, 14).forEach((item) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'bookmark-chip';
+    chip.title = `${item.title || item.url}\n${item.url}`;
+    const favUrl = favoriteIconUrl(item.url);
+    chip.innerHTML = `${favUrl ? `<img src="${favUrl}" alt="">` : icon('globe')}<span>${escapeHtml(item.title || item.url)}</span>`;
+    const img = chip.querySelector('img');
+    if (img) {
+      img.addEventListener('error', () => {
+        const span = document.createElement('span');
+        span.innerHTML = icon('globe');
+        img.replaceWith(span.firstElementChild);
+      }, { once: true });
+    }
+    chip.addEventListener('click', () => {
+      if (!settings.bookmarksNewTab) navigateTab(activeTab(), item.url);
+      else createTab(item.url);
+    });
+    container.appendChild(chip);
+  });
 }
 
 function toggleBookmarksMenu() {
@@ -1584,6 +1809,7 @@ function renderFavorites() {
     item.innerHTML = `
       <button type="button" class="favorite-launch" title="${escapeHtml(app.name)} (Left-click: open tab • Right-click: open sided)" aria-label="${escapeHtml(app.name)}">
         <span class="favorite-icon"><img src="${favoriteIconUrl(app.url)}" alt="${escapeHtml(app.name)}"></span>
+        <span class="rail-label">${escapeHtml(app.name)}</span>
         <span class="app-active-pill" aria-hidden="true"></span>
       </button>
       <button type="button" class="favorite-remove icon-button" title="Remove ${escapeHtml(app.name)}" aria-label="Remove ${escapeHtml(app.name)}">${icon('x')}</button>
@@ -1824,11 +2050,20 @@ function updateFavoritePreview() {
 
 function updateSidebarVisibility() {
   sidePanel.classList.remove('hidden');
-  if (settings.showSidebar) {
-    sidePanel.classList.add('open');
-  } else {
-    sidePanel.classList.remove('open');
-  }
+  const isOpen = Boolean(settings.showSidebar);
+  sidePanel.classList.toggle('open', isOpen);
+  $('#sidePanelToggle')?.classList.toggle('active', isOpen);
+  $('#railAppsBtn')?.classList.toggle('active', isOpen);
+}
+
+function setSidebarExpanded(expanded) {
+  const rail = $('#verticalSidebar');
+  const btn = $('#sidebarExpandToggle');
+  if (!rail) return;
+  rail.classList.toggle('expanded', Boolean(expanded));
+  btn?.classList.toggle('active', Boolean(expanded));
+  if (btn) btn.title = expanded ? 'Collapse sidebar' : 'Expand sidebar';
+  writeStore('faibilo.sidebarExpanded', Boolean(expanded));
 }
 
 let sidebarHoverBound = false;
@@ -1836,16 +2071,21 @@ function bindSidebarHover() {
   if (sidebarHoverBound) return;
   sidebarHoverBound = true;
 
-  const trigger = $('#sidePanelTrigger');
-  if (trigger) {
-    trigger.addEventListener('mouseenter', () => {
-      sidePanel.classList.add('hover-active');
-    });
-  }
-
-  sidePanel.addEventListener('mouseleave', () => {
-    sidePanel.classList.remove('hover-active');
+  $('#sidebarExpandToggle')?.addEventListener('click', () => {
+    const rail = $('#verticalSidebar');
+    setSidebarExpanded(!rail?.classList.contains('expanded'));
   });
+
+  $('#railBookmarksBtn')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    toggleBookmarksMenu();
+  });
+  $('#railAppsBtn')?.addEventListener('click', () => {
+    persistSettings({ showSidebar: !settings.showSidebar });
+  });
+  $('#railHistoryBtn')?.addEventListener('click', () => openSettings('history'));
+  $('#railShieldsBtn')?.addEventListener('click', () => openSettings('shields'));
+  $('#railSettingsBtn')?.addEventListener('click', () => openSettings('browsing'));
 }
 
 function renderHistoryList() {
@@ -1949,6 +2189,7 @@ function renderList(container, items, emptyText, removable = false, useBookmarkS
       writeStore(STORAGE_KEYS.bookmarks, bookmarks);
       scheduleLibraryRender();
       renderBookmarksMenu();
+      renderBookmarksBar();
       updateChrome();
     });
     container.appendChild(row);
@@ -2143,6 +2384,24 @@ function buildSuggestions(query) {
     return results;
   }
 
+  // Internal browser pages (faibilo://settings, etc.)
+  const internalPages = [
+    { title: 'Faibilo Settings — General', url: 'faibilo://settings' },
+    { title: 'Faibilo Settings — Appearance', url: 'faibilo://settings/appearance' },
+    { title: 'Faibilo Settings — Shields & Ad Block', url: 'faibilo://settings/shields' },
+    { title: 'Faibilo Settings — Downloads', url: 'faibilo://settings/downloads' },
+    { title: 'Faibilo Settings — Speed & Privacy', url: 'faibilo://settings/privacy' },
+    { title: 'Faibilo Settings — History', url: 'faibilo://settings/history' },
+    { title: 'Faibilo Settings — About', url: 'faibilo://settings/about' }
+  ];
+  const internalMatches = internalPages
+    .filter((p) => p.url.includes(q) || p.title.toLowerCase().includes(q) || q.startsWith('faibilo:') || q.startsWith('about:'))
+    .slice(0, 4);
+  if (internalMatches.length) {
+    results.push({ type: 'label', text: 'Browser Pages' });
+    internalMatches.forEach((p) => results.push({ type: 'internal', title: p.title, url: p.url, query: q }));
+  }
+
   // History matches
   const historyMatches = historyItems
     .filter((h) => h.url?.toLowerCase().includes(q) || h.title?.toLowerCase().includes(q))
@@ -2231,6 +2490,8 @@ function renderOmniboxSuggestions(items) {
       iconHtml = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
     } else if (item.type === 'bookmark') {
       iconHtml = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
+    } else if (item.type === 'internal') {
+      iconHtml = icon('settings');
     }
 
     const title = item.type === 'search'
@@ -2784,7 +3045,9 @@ $('#reload').addEventListener('click', () => {
 $('#home').addEventListener('click', () => navigateTab(activeTab(), HOME_URL));
 $('#go').addEventListener('click', () => navigateTab(activeTab(), normalizeInput(address.value)));
 bookmarkButton.addEventListener('click', toggleBookmarksMenu);
-$('#sidePanelToggle').addEventListener('click', () => sidePanel.classList.toggle('open'));
+$('#sidePanelToggle').addEventListener('click', () => {
+  persistSettings({ showSidebar: !settings.showSidebar });
+});
 $('#settingsButton').addEventListener('click', () => {
   if ($('#settingsButton').classList.contains('update-ready')) {
     openSettings('about');
@@ -3060,7 +3323,7 @@ window.addEventListener('keydown', (event) => {
   }
 });
 window.addEventListener('pointerdown', (event) => {
-  if (!bookmarksPopover.classList.contains('hidden') && !bookmarksPopover.contains(event.target) && !bookmarkButton.contains(event.target)) {
+  if (!bookmarksPopover.classList.contains('hidden') && !bookmarksPopover.contains(event.target) && !bookmarkButton.contains(event.target) && !$('#railBookmarksBtn')?.contains(event.target)) {
     bookmarksPopover.classList.add('hidden');
   }
   if (!tabsMenu.classList.contains('hidden') && !tabsMenu.contains(event.target) && !tabsOverflowButton.contains(event.target)) {
@@ -3070,37 +3333,97 @@ window.addEventListener('pointerdown', (event) => {
 window.addEventListener('resize', updateTabsOverflow);
 
 const SETTINGS_SECTION_COPY = {
-  browsing: ['Browsing', 'Search, tabs, start page, and sidebar behavior.'],
-  appearance: ['Appearance', 'Theme, color, and browser personality.'],
+  browsing: ['General', 'Search, tabs, start page, and sidebar behavior.'],
+  appearance: ['Appearance', 'Choose a clean, balanced theme for Faibilo.'],
   shields: ['Shields & Ad Block', 'Block ads, popups, deceptive redirects, and telemetry trackers.'],
   downloads: ['Downloads', 'Download folder, save prompts, and recent files.'],
-  privacy: ['Speed & Privacy', 'Fast mode, GPU acceleration, and history saving.'],
+  privacy: ['Speed & Privacy', 'Performance, sleeping tabs, and history preferences.'],
   permissions: ['Permissions', 'Review remembered site access and remove saved choices.'],
   history: ['History', 'Recently visited pages in one clean view.'],
+  playing: ['Media Player', 'Floating desktop vinyl mini-player preferences.'],
   data: ['Data', 'Clear browser lists when you want a fresh start.'],
   widgets: ['Widgets', 'Desktop search and quick-access widgets.'],
-  about: ['About', 'Faibilo version, support, and community links.']
+  about: ['About Faibilo', 'Version, updates, and community support links.']
 };
 
+function clearSettingsSearch() {
+  const input = $('#settingsSearchInput');
+  const clearBtn = $('#settingsSearchClear');
+  const emptyEl = $('#settingsSearchEmpty');
+  if (input && input.value) input.value = '';
+  clearBtn?.classList.add('hidden');
+  emptyEl?.classList.add('hidden');
+  document.querySelectorAll('.settings-section').forEach((sec) => {
+    sec.classList.remove('search-match-section');
+    sec.querySelectorAll('.settings-card').forEach((card) => card.classList.remove('hidden'));
+  });
+}
+
+function filterSettingsSearch(query) {
+  const q = String(query || '').trim().toLowerCase();
+  const clearBtn = $('#settingsSearchClear');
+  const emptyEl = $('#settingsSearchEmpty');
+  const queryTextEl = $('#settingsSearchQueryText');
+  clearBtn?.classList.toggle('hidden', !q);
+
+  if (!q) {
+    clearSettingsSearch();
+    showSettingsSection(currentSettingsSection);
+    return;
+  }
+
+  $('#settingsTitle').textContent = 'Search Results';
+  $('#settingsSubtitle').textContent = `Showing settings matching "${query.trim()}"`;
+
+  let matchCount = 0;
+  document.querySelectorAll('.settings-section').forEach((sec) => {
+    let secHasMatch = false;
+    sec.querySelectorAll('.settings-card').forEach((card) => {
+      const text = (card.textContent || '').toLowerCase();
+      const matched = text.includes(q);
+      card.classList.toggle('hidden', !matched);
+      if (matched) {
+        secHasMatch = true;
+        matchCount++;
+      }
+    });
+    sec.classList.toggle('active', secHasMatch);
+    sec.classList.toggle('search-match-section', secHasMatch);
+  });
+
+  if (queryTextEl) queryTextEl.textContent = query.trim();
+  emptyEl?.classList.toggle('hidden', matchCount > 0);
+}
+
 function showSettingsSection(section) {
-  const [title, subtitle] = SETTINGS_SECTION_COPY[section] || SETTINGS_SECTION_COPY.browsing;
+  const normalized = SETTINGS_SECTION_COPY[section] ? section : 'browsing';
+  currentSettingsSection = normalized;
+  clearSettingsSearch();
+  const [title, subtitle] = SETTINGS_SECTION_COPY[normalized];
   $('#settingsTitle').textContent = title;
   $('#settingsSubtitle').textContent = subtitle;
   document.querySelectorAll('.settings-nav-item').forEach((button) => {
-    button.classList.toggle('active', button.dataset.settingsSection === section);
+    button.classList.toggle('active', button.dataset.settingsSection === normalized);
   });
   document.querySelectorAll('.settings-section').forEach((page) => {
-    page.classList.toggle('active', page.dataset.settingsPage === section);
+    page.classList.toggle('active', page.dataset.settingsPage === normalized);
   });
-  if (section === 'browsing') {
+  const settingsTab = tabs.find((t) => t.id === SETTINGS_TAB_ID);
+  if (settingsTab) {
+    settingsTab.url = settingsUrlForSection(normalized);
+    if (activeTabId === SETTINGS_TAB_ID) {
+      address.value = settingsTab.url;
+    }
+  }
+  if (normalized === 'browsing') {
     updateDefaultBrowserSettingsUI();
   }
-  if (section === 'shields') {
+  if (normalized === 'shields') {
     updateShieldsStats();
     renderShieldsCustomizations();
   }
-  if (section === 'permissions') renderPermissions();
-  if (section === 'about') loadAboutVersion();
+  if (normalized === 'permissions') renderPermissions();
+  if (normalized === 'about') loadAboutVersion();
 }
 
 async function updateDefaultBrowserSettingsUI() {
@@ -3419,62 +3742,6 @@ function initUpdateSystem() {
   }).catch(() => {});
 }
 
-function appearancePreset() {
-  return {
-    app: 'Faibilo',
-    type: 'appearance-preset',
-    version: 1,
-    themePreset: settings.themePreset,
-    accentColor: settings.accentColor,
-    componentBgColor: settings.componentBgColor,
-    borderColor: settings.borderColor,
-    ambientVideoGlow: settings.ambientVideoGlow,
-    autoPageTheme: settings.autoPageTheme
-  };
-}
-
-function exportAppearancePreset() {
-  const blob = new Blob([JSON.stringify(appearancePreset(), null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'faibilo-appearance-preset.json';
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-function resetAppearanceDefaults() {
-  persistSettings(DEFAULT_APPEARANCE);
-  applySettingsToForm();
-}
-
-function isHexColor(value) {
-  return /^#[0-9a-f]{6}$/i.test(value);
-}
-
-function importAppearancePreset(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.addEventListener('load', () => {
-    try {
-      const preset = JSON.parse(reader.result);
-      const nextSettings = {};
-      if (['forest', 'midnight', 'carbon', 'sunrise'].includes(preset.themePreset)) nextSettings.themePreset = preset.themePreset;
-      if (isHexColor(preset.accentColor)) nextSettings.accentColor = preset.accentColor;
-      if (isHexColor(preset.componentBgColor)) nextSettings.componentBgColor = preset.componentBgColor;
-      if (isHexColor(preset.borderColor)) nextSettings.borderColor = preset.borderColor;
-      if (typeof preset.ambientVideoGlow === 'boolean') nextSettings.ambientVideoGlow = preset.ambientVideoGlow;
-      if (typeof preset.autoPageTheme === 'boolean') nextSettings.autoPageTheme = preset.autoPageTheme;
-      if (!Object.keys(nextSettings).length) return;
-      persistSettings(nextSettings);
-      applySettingsToForm();
-    } catch {
-      alert('This preset file could not be imported.');
-    }
-  });
-  reader.readAsText(file);
-}
-
 function updateShieldsStats() {
   const statBlocked = $('#statBlockedCount');
   if (statBlocked) {
@@ -3581,12 +3848,12 @@ function applySettingsToForm() {
   $('#searchEngine').value = settings.searchEngine;
   $('#homeMode').value = settings.homeMode;
   $('#customHome').value = settings.customHome;
-  $('#themePreset').value = settings.themePreset;
-  $('#accentColor').value = settings.accentColor;
-  $('#componentBgColor').value = settings.componentBgColor;
-  $('#borderColor').value = settings.borderColor;
+  const activePreset = THEME_PRESET_PALETTES[settings.themePreset] ? settings.themePreset : 'indigo';
+  $('#themePreset').value = activePreset;
+  document.querySelectorAll('[data-theme-choice]').forEach((card) => {
+    card.classList.toggle('active', card.dataset.themeChoice === activePreset);
+  });
   $('#ambientVideoGlow').checked = settings.ambientVideoGlow;
-  $('#autoPageTheme').checked = settings.autoPageTheme;
   $('#desktopMediaDisk').checked = settings.desktopMediaDisk;
 
   $('#bookmarksNewTab').checked = settings.bookmarksNewTab;
@@ -3617,31 +3884,44 @@ function applySettingsToForm() {
 function openSettings(section = 'browsing') {
   showSettingsSection(section);
   applySettingsToForm();
-  createSettingsTab();
+  createSettingsTab(section);
 }
 
 function bindSettingForm() {
   document.querySelectorAll('.settings-nav-item').forEach((button) => {
     button.addEventListener('click', () => showSettingsSection(button.dataset.settingsSection));
   });
-  $('#searchEngine').addEventListener('change', (event) => persistSettings({ searchEngine: event.target.value }));
+  $('#settingsSearchInput')?.addEventListener('input', (event) => {
+    filterSettingsSearch(event.target.value);
+  });
+  $('#settingsSearchClear')?.addEventListener('click', () => {
+    clearSettingsSearch();
+    showSettingsSection(currentSettingsSection);
+    $('#settingsSearchInput')?.focus();
+  });
+  document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = THEME_PRESET_PALETTES[btn.dataset.themeChoice] ? btn.dataset.themeChoice : 'indigo';
+      const palette = THEME_PRESET_PALETTES[preset];
+      persistSettings({ themePreset: preset, ...palette });
+      applySettingsToForm();
+    });
+  });
+  $('#searchEngine').addEventListener('change', (event) => {
+    persistSettings({ searchEngine: event.target.value });
+    updateOmniboxPlaceholder();
+    refreshHomeTabs();
+  });
   $('#homeMode').addEventListener('change', (event) => persistSettings({ homeMode: event.target.value }));
   $('#customHome').addEventListener('change', (event) => persistSettings({ customHome: event.target.value }));
-  $('#themePreset').addEventListener('change', (event) => persistSettings({ themePreset: event.target.value }));
-  $('#accentColor').addEventListener('input', (event) => persistSettings({ accentColor: event.target.value }));
-  $('#componentBgColor').addEventListener('input', (event) => persistSettings({ componentBgColor: event.target.value }));
-  $('#borderColor').addEventListener('input', (event) => persistSettings({ borderColor: event.target.value }));
-  $('#ambientVideoGlow').addEventListener('change', (event) => persistSettings({ ambientVideoGlow: event.target.checked }));
-  $('#autoPageTheme').addEventListener('change', (event) => persistSettings({ autoPageTheme: event.target.checked }));
-  $('#desktopMediaDisk').addEventListener('change', (event) => persistSettings({ desktopMediaDisk: event.target.checked }));
-
-  $('#exportAppearancePreset').addEventListener('click', exportAppearancePreset);
-  $('#importAppearancePreset').addEventListener('click', () => $('#appearancePresetFile').click());
-  $('#resetAppearance').addEventListener('click', resetAppearanceDefaults);
-  $('#appearancePresetFile').addEventListener('change', (event) => {
-    importAppearancePreset(event.target.files?.[0]);
-    event.target.value = '';
+  $('#themePreset').addEventListener('change', (event) => {
+    const preset = THEME_PRESET_PALETTES[event.target.value] ? event.target.value : 'indigo';
+    const palette = THEME_PRESET_PALETTES[preset];
+    persistSettings({ themePreset: preset, ...palette });
+    applySettingsToForm();
   });
+  $('#ambientVideoGlow').addEventListener('change', (event) => persistSettings({ ambientVideoGlow: event.target.checked }));
+  $('#desktopMediaDisk').addEventListener('change', (event) => persistSettings({ desktopMediaDisk: event.target.checked }));
   $('#bookmarksNewTab').addEventListener('change', (event) => persistSettings({ bookmarksNewTab: event.target.checked }));
   $('#askDownloadLocation').addEventListener('change', (event) => persistSettings({ askDownloadLocation: event.target.checked }));
   $('#fastMode').addEventListener('change', (event) => persistSettings({ fastMode: event.target.checked }));
@@ -3829,6 +4109,7 @@ function bindSettingForm() {
     writeStore(STORAGE_KEYS.bookmarks, bookmarks);
     renderLibrary();
     renderBookmarksMenu();
+    renderBookmarksBar();
     updateChrome();
   });
   $('#clearPermissions').addEventListener('click', async () => {
@@ -4062,25 +4343,20 @@ const TOUR_STEPS = [
   },
   {
     step: 3,
-    tag: 'Step 3 of 4 • Appearance & Colors',
+    tag: 'Step 3 of 4 • Appearance & Themes',
     icon: 'palette',
-    headline: 'Personalize Colors & Themes',
-    desc: 'Customize luxury theme presets, neon accents, UI glass, and synchronized video ambient glow.',
+    headline: 'Clean Built-in Themes',
+    desc: 'Switch between balanced built-in themes and optional ambient video glow.',
     features: [
       {
         icon: 'palette',
         title: 'Curated Theme Presets',
-        text: 'Choose between Forest (Emerald Glass), Midnight (Sapphire Neon), Carbon (Obsidian), or Sunrise (Warm Amber).'
-      },
-      {
-        icon: 'star',
-        title: 'Custom Color Pickers',
-        text: 'In Settings → Appearance, pick exact custom hex colors for your accent color, UI background glass, and border glows.'
+        text: 'Choose between Indigo (Default), Midnight, Carbon, Forest, or Sunrise in Settings → Appearance.'
       },
       {
         icon: 'camera',
         title: 'Ambient Video Glow',
-        text: 'Synchronizes soft ambient backlighting around your browser with YouTube and video playback!'
+        text: 'Optionally synchronize soft ambient backlighting around your browser with video playback.'
       }
     ],
     action: 'themes'
@@ -4165,11 +4441,14 @@ function renderTourStep(index) {
       </div>
     `;
   } else if (step.action === 'themes') {
-    const currentTheme = settings.themePreset || 'forest';
+    const currentTheme = settings.themePreset || 'indigo';
     actionHtml = `
       <div class="tour-interactive-box">
         <span style="font-size:12px; color:var(--muted); font-weight:600;">Live Theme Preview:</span>
         <div class="tour-theme-chips">
+          <button type="button" class="tour-theme-chip ${currentTheme === 'indigo' ? 'active' : ''}" data-tour-theme="indigo">
+            <span class="tour-theme-dot" style="background:#b69eff;"></span> Indigo
+          </button>
           <button type="button" class="tour-theme-chip ${currentTheme === 'forest' ? 'active' : ''}" data-tour-theme="forest">
             <span class="tour-theme-dot" style="background:#00ff99;"></span> Forest
           </button>
@@ -4224,7 +4503,8 @@ function renderTourStep(index) {
   $('#tourBody').querySelectorAll('[data-tour-theme]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const theme = btn.dataset.tourTheme;
-      persistSettings({ themePreset: theme });
+      const palette = THEME_PRESET_PALETTES[theme] || {};
+      persistSettings({ themePreset: theme, ...palette });
       applySettingsToForm();
       renderTourStep(index);
     });
@@ -4302,12 +4582,14 @@ function initApp() {
   sanitizeFavoriteApps();
   applyAppearance();
   renderLibrary();
+  renderBookmarksBar();
   renderFavorites();
   bindSettingForm();
   bindTabsContainerEvents();
   bindPredictiveHover();
   loadNativeSettings();
   updateSidebarVisibility();
+  setSidebarExpanded(readStore('faibilo.sidebarExpanded', false));
   bindSidebarHover();
   initRandomDefaultBrowserPrompt();
   setInterval(checkIdleTabsSweep, 45000);

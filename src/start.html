@@ -9,47 +9,196 @@
   <body>
     <div class="backdrop" aria-hidden="true"></div>
 
-    <main>
-      <div class="hero">
-        <p class="clock" id="heroClock">00:00</p>
-        <p class="date"  id="heroDate">Today</p>
-      </div>
-
-      <form id="searchForm" class="search-form">
-        <div class="search-shell">
-          <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-          </svg>
-          <input id="searchInput" autofocus autocomplete="off" spellcheck="false" placeholder="Search or enter an address" />
-          <button type="submit" aria-label="Go">Go</button>
-        </div>
-        <div id="startSuggestions" class="start-suggestions" style="display:none"></div>
-      </form>
-
-      <div id="privateInfoCard" class="private-card hidden">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>Private mode — history won't be saved on this device.</span>
-      </div>
-
-      <section class="links-section" id="linksSection">
-        <div class="links-header">
-          <span class="links-label">Quick links</span>
-          <button type="button" class="edit-toggle" id="editToggle" title="Edit quick links">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            Edit
-          </button>
+    <div class="page-wrap">
+      <!-- Top Row: Brand Lockup (Left) + Clock/Status Card (Right) -->
+      <header class="start-topbar">
+        <div class="brand-lockup">
+          <div class="brand-logo-wrap">
+            <img src="./assets/Faibilo-logo.png" alt="Faibilo" />
+          </div>
+          <span class="brand-title">Faibilo</span>
         </div>
 
-        <div class="links-grid" id="quickLinks"></div>
+        <aside class="status-card" id="statusCard">
+          <div class="status-card-head">
+            <span class="status-greeting" id="statusGreeting">Today</span>
+            <button type="button" class="status-more-btn" id="statusCustomizeBtn" title="Customize New Tab" aria-label="Customize New Tab">···</button>
+          </div>
+          <div class="status-card-body">
+            <div class="status-icon-box" id="statusWeatherIcon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2"/><path d="M12 20v2"/>
+                <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+                <path d="M2 12h2"/><path d="M20 12h2"/>
+                <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+            </div>
+            <div class="status-clock-wrap">
+              <div class="clock" id="heroClock">00:00</div>
+              <div class="date" id="heroDate">Today</div>
+            </div>
+          </div>
+        </aside>
+      </header>
 
-        <!-- Add link panel — shown in edit mode -->
-        <div class="add-panel hidden" id="addPanel">
-          <input id="addName" class="add-input" type="text" placeholder="Name (optional)" autocomplete="off" />
-          <input id="addUrl"  class="add-input" type="url"  placeholder="https://example.com" autocomplete="off" />
-          <button type="button" class="add-confirm" id="addConfirm">Add</button>
+      <main class="start-main">
+        <!-- Centered Pill Search Bar -->
+        <form id="searchForm" class="search-form">
+          <div class="search-shell">
+            <span class="search-engine-badge" id="searchEngineBadge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                <path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z" fill="#4285F4"/>
+                <path d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.9v2.6C4.6 19.7 8 22 12 22z" fill="#34A853"/>
+                <path d="M6.2 13.7c-.2-.6-.3-1.1-.3-1.7s.1-1.1.3-1.7V7.7H2.9C2.3 9 2 10.5 2 12s.3 3 .9 4.3l3.3-2.6z" fill="#FBBC05"/>
+                <path d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8 2 4.6 4.3 2.9 7.7l3.3 2.6C7 7.8 9.3 6 12 6z" fill="#EA4335"/>
+              </svg>
+            </span>
+            <input id="searchInput" autofocus autocomplete="off" spellcheck="false" placeholder="Search with Google or enter address" />
+            <button type="submit" class="search-go-btn" aria-label="Search">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+          <div id="startSuggestions" class="start-suggestions" style="display:none"></div>
+        </form>
+
+        <div id="privateInfoCard" class="private-card hidden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Private mode — history won't be saved on this device.</span>
         </div>
-      </section>
-    </main>
+
+        <!-- Shortcuts Row -->
+        <section class="links-section" id="linksSection">
+          <div class="shortcuts-row-wrap">
+            <div class="links-grid" id="quickLinks"></div>
+            <button type="button" class="add-shortcut-fab" id="addShortcutBtn" title="Add shortcut" aria-label="Add shortcut">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"/><path d="M5 12h14"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Inline Add Shortcut Panel -->
+          <div class="add-panel hidden" id="addPanel">
+            <input id="addName" class="add-input" type="text" placeholder="Shortcut name (optional)" autocomplete="off" />
+            <input id="addUrl" class="add-input" type="url" placeholder="https://example.com" autocomplete="off" />
+            <button type="button" class="add-confirm" id="addConfirm">Add</button>
+            <button type="button" class="add-cancel" id="addCancel">Cancel</button>
+          </div>
+        </section>
+
+        <!-- Widgets Section -->
+        <section class="widgets-section" id="widgetsSection">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>Widgets</h2>
+              <button type="button" class="collapse-chevron-btn" id="widgetsCollapseBtn" title="Collapse widgets" aria-label="Collapse widgets">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </button>
+            </div>
+            <button type="button" class="section-more-btn" id="editToggle" title="Edit shortcuts" aria-label="Edit shortcuts">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="widgets-grid" id="widgetsGrid">
+            <!-- World Clocks Widget -->
+            <article class="widget-card clocks-widget">
+              <div class="world-clocks-grid" id="worldClocksGrid"></div>
+            </article>
+
+            <!-- Focus / Break Timer Widget -->
+            <article class="widget-card timer-widget">
+              <button type="button" class="timer-play-btn" id="timerPlayBtn" title="Start timer" aria-label="Start timer">
+                <svg id="timerPlayIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <polygon points="8 5 19 12 8 19 8 5"/>
+                </svg>
+              </button>
+              <div class="timer-controls-col">
+                <div class="timer-readout-row">
+                  <button type="button" class="timer-step-btn" id="timerMinusBtn" title="Decrease 5 minutes" aria-label="Decrease 5 minutes">−</button>
+                  <span class="timer-display" id="timerDisplay">25:00</span>
+                  <button type="button" class="timer-step-btn" id="timerPlusBtn" title="Increase 5 minutes" aria-label="Increase 5 minutes">+</button>
+                </div>
+                <div class="timer-mode-pills">
+                  <button type="button" class="timer-mode-pill active" id="modeFocusBtn" data-mode="focus">Focus</button>
+                  <button type="button" class="timer-mode-pill" id="modeBreakBtn" data-mode="break">Break</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Checklist Widget -->
+            <article class="widget-card checklist-widget">
+              <div class="checklist-head">
+                <span class="checklist-title">Checklist</span>
+                <button type="button" class="checklist-add-pill" id="checklistAddBtn">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14"/><path d="M5 12h14"/>
+                  </svg>
+                  <span>Add an item</span>
+                </button>
+              </div>
+              <div class="checklist-input-row hidden" id="checklistInputRow">
+                <input type="text" id="checklistInput" placeholder="New task..." maxlength="80" autocomplete="off" />
+                <button type="button" id="checklistSaveBtn">Add</button>
+              </div>
+              <ul class="checklist-items" id="checklistItems"></ul>
+              <div class="checklist-watermark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m3 8 4 4 8-8" stroke="#f97316"/>
+                  <rect x="7" y="9" width="14" height="12" rx="2" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)"/>
+                  <path d="M11 13h6M11 17h6" stroke="rgba(255,255,255,0.32)"/>
+                </svg>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Recent / Continue Browsing Grid -->
+        <section class="recent-section" id="recentSection">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2>Continue Browsing</h2>
+            </div>
+          </div>
+          <div class="recent-grid" id="recentGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom-right Customize New Tab FAB & Popover -->
+    <div class="customize-popover hidden" id="customizePopover">
+      <div class="customize-popover-title">Customize New Tab</div>
+      <label class="customize-toggle">
+        <span>Edit shortcuts</span>
+        <input type="checkbox" id="prefEditMode" />
+      </label>
+      <label class="customize-toggle">
+        <span>Clock &amp; date card</span>
+        <input type="checkbox" id="prefShowClock" checked />
+      </label>
+      <label class="customize-toggle">
+        <span>Widgets (Clocks, Focus, Checklist)</span>
+        <input type="checkbox" id="prefShowWidgets" checked />
+      </label>
+      <label class="customize-toggle">
+        <span>Continue browsing cards</span>
+        <input type="checkbox" id="prefShowRecent" checked />
+      </label>
+    </div>
+
+    <button type="button" class="customize-fab" id="customizeFab" title="Customize New Tab" aria-label="Customize New Tab">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+      </svg>
+    </button>
 
     <script>
       const SEARCH_URLS = {
@@ -57,8 +206,14 @@
         duckduckgo: 'https://duckduckgo.com/?q=',
         bing:       'https://www.bing.com/search?q='
       };
+      const SEARCH_LABELS = {
+        google:     'Google',
+        duckduckgo: 'DuckDuckGo',
+        bing:       'Bing'
+      };
       const THEMES = {
-        forest:   { bg:'#0a100e', panel:'#121a16', text:'#f5f7f0', muted:'#a8b5ad', accent:'#83e1bd', line:'rgba(255,255,255,0.12)' },
+        indigo:   { bg:'#121329', panel:'#21223d', text:'#f1f2fb', muted:'#9da1c6', accent:'#b69eff', line:'rgba(206,210,255,0.11)' },
+        forest:   { bg:'#0f1412', panel:'#151d19', text:'#f4f7f1', muted:'#9faf9f', accent:'#6ee7b7', line:'rgba(214,236,224,0.13)' },
         midnight: { bg:'#070b16', panel:'#0e1424', text:'#f2f6ff', muted:'#93a0bc', accent:'#7aa7ff', line:'rgba(147,160,188,0.18)' },
         carbon:   { bg:'#0c0d0f', panel:'#15171a', text:'#f5f7fa', muted:'#9aa0a8', accent:'#dadde2', line:'rgba(255,255,255,0.1)' },
         sunrise:  { bg:'#140f0c', panel:'#1d1712', text:'#fff8ee', muted:'#c7aa93', accent:'#ffb15d', line:'rgba(255,241,230,0.14)' }
@@ -67,7 +222,6 @@
       let activeSearchEngine = 'google';
       let editMode = false;
 
-      /* ── defaults loaded from renderer via __faibiloStartApply ── */
       let currentLinks = [
         { id:'google',   name:'Google',   url:'https://www.google.com' },
         { id:'youtube',  name:'YouTube',  url:'https://www.youtube.com' },
@@ -86,10 +240,49 @@
         return '';
       }
 
+      function updateSearchPlaceholder() {
+        const input = document.getElementById('searchInput');
+        if (!input) return;
+        if (document.body.classList.contains('incognito')) {
+          input.placeholder = 'Search privately…';
+          return;
+        }
+        const label = SEARCH_LABELS[activeSearchEngine] || 'Google';
+        input.placeholder = `Search with ${label} or enter address`;
+      }
+
       function updateClock() {
         const now = new Date();
+        const hr = now.getHours();
+        const greeting = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
+        const greetEl = document.getElementById('statusGreeting');
+        if (greetEl) greetEl.textContent = greeting;
         document.getElementById('heroClock').textContent = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
-        document.getElementById('heroDate').textContent  = now.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
+        document.getElementById('heroDate').textContent  = now.toLocaleDateString([], { weekday:'short', month:'short', day:'numeric' });
+      }
+
+      function updateWorldClocks() {
+        const grid = document.getElementById('worldClocksGrid');
+        if (!grid) return;
+        const now = new Date();
+        const zones = [
+          { code: 'LOC', label: 'Local', tz: undefined },
+          { code: 'LON', label: 'GMT', tz: 'Europe/London' },
+          { code: 'NYC', label: 'EST', tz: 'America/New_York' },
+          { code: 'TYO', label: 'JST', tz: 'Asia/Tokyo' }
+        ];
+        grid.innerHTML = '';
+        zones.forEach((z) => {
+          const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: z.tz });
+          const cell = document.createElement('div');
+          cell.className = 'world-clock-cell';
+          cell.innerHTML = `
+            <span class="wc-code">${z.code}</span>
+            <span class="wc-tz">${z.label}</span>
+            <strong class="wc-time">${timeStr}</strong>
+          `;
+          grid.appendChild(cell);
+        });
       }
 
       function hostnameFromUrl(url) {
@@ -101,7 +294,7 @@
 
       function applyAppearance() {
         const p = new URLSearchParams(location.search);
-        const theme     = THEMES[p.get('theme')] || THEMES.forest;
+        const theme     = THEMES[p.get('theme')] || THEMES.indigo;
         const accent    = parseThemeColor(p.get('accent'));
         const component = parseThemeColor(p.get('component'));
         const border    = parseThemeColor(p.get('border'));
@@ -116,8 +309,8 @@
         if (p.get('incognito') === 'true') {
           document.body.classList.add('incognito');
           document.getElementById('privateInfoCard').classList.remove('hidden');
-          document.querySelector('#searchInput').placeholder = 'Search privately…';
         }
+        updateSearchPlaceholder();
       }
 
       function normalizeInput(value) {
@@ -146,7 +339,7 @@
         } catch {}
       }
 
-      /* ── Render quick links grid ── */
+      /* ── Render quick links row ── */
       function renderLinks() {
         const grid = document.getElementById('quickLinks');
         grid.innerHTML = '';
@@ -166,19 +359,22 @@
             a.addEventListener('mouseenter', () => preconnectUrl(link.url));
           }
 
+          const tile = document.createElement('div');
+          tile.className = 'link-tile';
           const img = document.createElement('img');
           img.src = faviconForUrl(link.url);
           img.alt = '';
           img.addEventListener('error', () => { img.src = './assets/Faibilo-logo.png'; });
+          tile.appendChild(img);
 
           const span = document.createElement('span');
+          span.className = 'link-title';
           span.textContent = link.name || hostnameFromUrl(link.url);
 
-          a.append(img, span);
+          a.append(tile, span);
           wrap.appendChild(a);
 
           if (editMode) {
-            // Remove button
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
             removeBtn.className = 'link-remove';
@@ -187,7 +383,6 @@
             removeBtn.addEventListener('click', () => removeLink(link.id));
             wrap.appendChild(removeBtn);
 
-            // Move left/right buttons
             if (index > 0) {
               const moveLeft = document.createElement('button');
               moveLeft.type = 'button';
@@ -210,13 +405,6 @@
 
           grid.appendChild(wrap);
         });
-
-        // "Add" placeholder shown in edit mode
-        if (editMode) {
-          document.getElementById('addPanel').classList.remove('hidden');
-        } else {
-          document.getElementById('addPanel').classList.add('hidden');
-        }
       }
 
       function saveLinks() {
@@ -249,18 +437,28 @@
         saveLinks();
       }
 
-      /* ── Edit toggle ── */
-      document.getElementById('editToggle').addEventListener('click', () => {
-        editMode = !editMode;
-        const btn = document.getElementById('editToggle');
-        btn.classList.toggle('active', editMode);
-        btn.innerHTML = editMode
-          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M20 6 9 17l-5-5"/></svg> Done`
-          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Edit`;
+      function setEditMode(next) {
+        editMode = Boolean(next);
+        const prefCheck = document.getElementById('prefEditMode');
+        if (prefCheck) prefCheck.checked = editMode;
+        document.getElementById('editToggle')?.classList.toggle('active', editMode);
         renderLinks();
+      }
+
+      document.getElementById('editToggle')?.addEventListener('click', () => setEditMode(!editMode));
+
+      document.getElementById('addShortcutBtn')?.addEventListener('click', () => {
+        const panel = document.getElementById('addPanel');
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) {
+          document.getElementById('addName').focus();
+        }
       });
 
-      /* ── Add confirm ── */
+      document.getElementById('addCancel')?.addEventListener('click', () => {
+        document.getElementById('addPanel').classList.add('hidden');
+      });
+
       document.getElementById('addConfirm').addEventListener('click', () => {
         const name = document.getElementById('addName').value.trim();
         const url  = document.getElementById('addUrl').value.trim();
@@ -268,32 +466,230 @@
         addLink(name, url);
         document.getElementById('addName').value = '';
         document.getElementById('addUrl').value  = '';
-        document.getElementById('addName').focus();
+        document.getElementById('addPanel').classList.add('hidden');
       });
 
       document.getElementById('addUrl').addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); document.getElementById('addConfirm').click(); }
+        else if (e.key === 'Escape') { document.getElementById('addPanel').classList.add('hidden'); }
       });
+
+      /* ── Focus / Break Timer ── */
+      let timerMode = 'focus';
+      let timerMinutes = { focus: 25, break: 5 };
+      let timerSecondsLeft = 25 * 60;
+      let timerRunning = false;
+      let timerInterval = null;
+
+      function updateTimerUI() {
+        const mins = Math.floor(timerSecondsLeft / 60);
+        const secs = timerSecondsLeft % 60;
+        document.getElementById('timerDisplay').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        document.getElementById('modeFocusBtn').classList.toggle('active', timerMode === 'focus');
+        document.getElementById('modeBreakBtn').classList.toggle('active', timerMode === 'break');
+        const iconEl = document.getElementById('timerPlayIcon');
+        if (iconEl) {
+          iconEl.innerHTML = timerRunning
+            ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+            : '<polygon points="8 5 19 12 8 19 8 5"/>';
+        }
+      }
+
+      function stopTimer() {
+        timerRunning = false;
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        updateTimerUI();
+      }
+
+      document.getElementById('timerPlayBtn')?.addEventListener('click', () => {
+        if (timerRunning) {
+          stopTimer();
+          return;
+        }
+        timerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          if (timerSecondsLeft > 0) {
+            timerSecondsLeft--;
+            updateTimerUI();
+          } else {
+            stopTimer();
+            timerSecondsLeft = timerMinutes[timerMode] * 60;
+            updateTimerUI();
+          }
+        }, 1000);
+      });
+
+      document.getElementById('timerMinusBtn')?.addEventListener('click', () => {
+        stopTimer();
+        timerMinutes[timerMode] = Math.max(5, timerMinutes[timerMode] - 5);
+        timerSecondsLeft = timerMinutes[timerMode] * 60;
+        updateTimerUI();
+      });
+
+      document.getElementById('timerPlusBtn')?.addEventListener('click', () => {
+        stopTimer();
+        timerMinutes[timerMode] = Math.min(90, timerMinutes[timerMode] + 5);
+        timerSecondsLeft = timerMinutes[timerMode] * 60;
+        updateTimerUI();
+      });
+
+      document.querySelectorAll('.timer-mode-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopTimer();
+          timerMode = btn.dataset.mode;
+          timerSecondsLeft = timerMinutes[timerMode] * 60;
+          updateTimerUI();
+        });
+      });
+
+      /* ── Checklist Widget ── */
+      let checklist = [];
+      try { checklist = JSON.parse(localStorage.getItem('faibilo.startChecklist') || '[]'); } catch { checklist = []; }
+
+      function saveChecklist() {
+        try { localStorage.setItem('faibilo.startChecklist', JSON.stringify(checklist)); } catch {}
+      }
+
+      function renderChecklist() {
+        const list = document.getElementById('checklistItems');
+        if (!list) return;
+        list.innerHTML = '';
+        checklist.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className = `checklist-item ${item.done ? 'done' : ''}`;
+          li.innerHTML = `
+            <label class="checklist-item-label">
+              <input type="checkbox" ${item.done ? 'checked' : ''} />
+              <span>${esc(item.text)}</span>
+            </label>
+            <button type="button" class="checklist-del-btn" title="Remove">×</button>
+          `;
+          li.querySelector('input').addEventListener('change', (e) => {
+            checklist[idx].done = e.target.checked;
+            saveChecklist();
+            renderChecklist();
+          });
+          li.querySelector('.checklist-del-btn').addEventListener('click', () => {
+            checklist.splice(idx, 1);
+            saveChecklist();
+            renderChecklist();
+          });
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById('checklistAddBtn')?.addEventListener('click', () => {
+        const row = document.getElementById('checklistInputRow');
+        row.classList.toggle('hidden');
+        if (!row.classList.contains('hidden')) document.getElementById('checklistInput').focus();
+      });
+
+      function addChecklistItem() {
+        const input = document.getElementById('checklistInput');
+        const text = input.value.trim();
+        if (!text) return;
+        checklist.unshift({ text, done: false });
+        checklist = checklist.slice(0, 12);
+        saveChecklist();
+        input.value = '';
+        document.getElementById('checklistInputRow').classList.add('hidden');
+        renderChecklist();
+      }
+
+      document.getElementById('checklistSaveBtn')?.addEventListener('click', addChecklistItem);
+      document.getElementById('checklistInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addChecklistItem(); }
+        else if (e.key === 'Escape') { document.getElementById('checklistInputRow').classList.add('hidden'); }
+      });
+
+      /* ── Continue Browsing Cards ── */
+      const STARTER_CARDS = [
+        { title: 'Explore GitHub Trending Repositories', url: 'https://github.com/explore', tag: 'Developer' },
+        { title: 'Wikipedia — The Free Encyclopedia', url: 'https://www.wikipedia.org', tag: 'Knowledge' },
+        { title: 'YouTube — Videos & Music', url: 'https://www.youtube.com', tag: 'Media' },
+        { title: 'MDN Web Docs — Web Standards', url: 'https://developer.mozilla.org', tag: 'Docs' }
+      ];
+
+      function renderRecentCards() {
+        const grid = document.getElementById('recentGrid');
+        if (!grid) return;
+        const items = startHistory.length ? startHistory.slice(0, 4) : STARTER_CARDS;
+        grid.innerHTML = '';
+        items.forEach((item, idx) => {
+          const card = document.createElement('a');
+          card.className = `recent-card recent-card-${idx % 4}`;
+          card.href = item.url;
+          const host = hostnameFromUrl(item.url);
+          const title = item.title || host;
+          card.innerHTML = `
+            <div class="recent-card-art">
+              <img src="${faviconForUrl(item.url)}" alt="" />
+              <span class="recent-card-host">${esc(host)}</span>
+            </div>
+            <div class="recent-card-meta">
+              <strong>${esc(title)}</strong>
+              <small>${esc(item.tag || host)}</small>
+            </div>
+          `;
+          const img = card.querySelector('img');
+          img.addEventListener('error', () => { img.src = './assets/Faibilo-logo.png'; });
+          card.addEventListener('mouseenter', () => preconnectUrl(item.url));
+          grid.appendChild(card);
+        });
+      }
+
+      /* ── Widgets Collapse & Customize Prefs ── */
+      let startPrefs = { showClock: true, showWidgets: true, showRecent: true, widgetsCollapsed: false };
+      try { startPrefs = { ...startPrefs, ...JSON.parse(localStorage.getItem('faibilo.startPrefs') || '{}') }; } catch {}
+
+      function applyStartPrefs() {
+        document.getElementById('statusCard')?.classList.toggle('hidden', !startPrefs.showClock);
+        document.getElementById('widgetsSection')?.classList.toggle('hidden', !startPrefs.showWidgets);
+        document.getElementById('recentSection')?.classList.toggle('hidden', !startPrefs.showRecent);
+        document.getElementById('widgetsGrid')?.classList.toggle('collapsed', Boolean(startPrefs.widgetsCollapsed));
+        document.getElementById('widgetsCollapseBtn')?.classList.toggle('collapsed', Boolean(startPrefs.widgetsCollapsed));
+        document.getElementById('prefShowClock').checked = startPrefs.showClock;
+        document.getElementById('prefShowWidgets').checked = startPrefs.showWidgets;
+        document.getElementById('prefShowRecent').checked = startPrefs.showRecent;
+        try { localStorage.setItem('faibilo.startPrefs', JSON.stringify(startPrefs)); } catch {}
+      }
+
+      document.getElementById('widgetsCollapseBtn')?.addEventListener('click', () => {
+        startPrefs.widgetsCollapsed = !startPrefs.widgetsCollapsed;
+        applyStartPrefs();
+      });
+
+      const customizePopover = document.getElementById('customizePopover');
+      function toggleCustomize(e) {
+        e.stopPropagation();
+        customizePopover.classList.toggle('hidden');
+      }
+      document.getElementById('customizeFab')?.addEventListener('click', toggleCustomize);
+      document.getElementById('statusCustomizeBtn')?.addEventListener('click', toggleCustomize);
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#customizePopover') && !e.target.closest('#customizeFab') && !e.target.closest('#statusCustomizeBtn')) {
+          customizePopover.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('prefEditMode')?.addEventListener('change', (e) => setEditMode(e.target.checked));
+      document.getElementById('prefShowClock')?.addEventListener('change', (e) => { startPrefs.showClock = e.target.checked; applyStartPrefs(); });
+      document.getElementById('prefShowWidgets')?.addEventListener('change', (e) => { startPrefs.showWidgets = e.target.checked; applyStartPrefs(); });
+      document.getElementById('prefShowRecent')?.addEventListener('change', (e) => { startPrefs.showRecent = e.target.checked; applyStartPrefs(); });
 
       /* ── Predictive Hover Preconnect ── */
       document.getElementById('quickLinks').addEventListener('mouseover', (e) => {
         const a = e.target.closest ? e.target.closest('a.link-item') : null;
         if (!a || !a.href || a.href.startsWith('javascript:') || a.href.includes('#')) return;
-        try {
-          const origin = new URL(a.href).origin;
-          if (!document.querySelector(`link[rel="preconnect"][href^="${origin}"]`)) {
-            const link = document.createElement('link');
-            link.rel = 'preconnect';
-            link.href = origin;
-            document.head.appendChild(link);
-          }
-        } catch {}
+        preconnectUrl(a.href);
       }, { passive: true });
 
       /* ── Data from renderer ── */
       window.__faibiloStartApply = function(data) {
         if (!data || typeof data !== 'object') return;
         activeSearchEngine = data.searchEngine || 'google';
+        updateSearchPlaceholder();
 
         if (Array.isArray(data.quickLinks) && data.quickLinks.length > 0) {
           currentLinks = data.quickLinks;
@@ -301,6 +697,7 @@
 
         startHistory = (Array.isArray(data.history) ? data.history : []).filter(h => h?.url);
         renderLinks();
+        renderRecentCards();
       };
 
       /* ── Search form ── */
@@ -323,7 +720,7 @@
 
       function positionSuggestions() {
         const r = document.querySelector('.search-shell').getBoundingClientRect();
-        suggestionsEl.style.top   = `${r.bottom + 6}px`;
+        suggestionsEl.style.top   = `${r.bottom + 8}px`;
         suggestionsEl.style.left  = `${r.left}px`;
         suggestionsEl.style.width = `${r.width}px`;
       }
@@ -418,9 +815,14 @@
       });
 
       applyAppearance();
+      applyStartPrefs();
       updateClock();
-      setInterval(updateClock, 30000);
+      updateWorldClocks();
+      setInterval(() => { updateClock(); updateWorldClocks(); }, 15000);
+      updateTimerUI();
+      renderChecklist();
       renderLinks();
+      renderRecentCards();
     </script>
   </body>
 </html>
