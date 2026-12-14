@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld('faibilo', {
   showItemInFolder: (filePath) => ipcRenderer.invoke('app:showItemInFolder', filePath),
   toggleDevTools: () => ipcRenderer.invoke('app:toggleDevTools'),
   savePage: (webContentsId) => ipcRenderer.invoke('window:save-page', webContentsId),
+  showTabContextMenu: (info) => ipcRenderer.invoke('tab:context-menu', info),
+  copyToClipboard: (text) => ipcRenderer.invoke('clipboard:write', text),
   toggleFullscreen: () => ipcRenderer.invoke('window:toggle-fullscreen'),
   setFullscreen: (state) => ipcRenderer.invoke('window:set-fullscreen', state),
   webviewPreloadPath: ipcRenderer.sendSync('get-webview-preload-path'),

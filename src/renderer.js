@@ -229,7 +229,7 @@ function signalAppReadyOnce() {
 }
 
 const DANGEROUS_SCHEMES = new Set(['file:', 'javascript:', 'data:', 'vbscript:', 'shell:', 'disk:']);
-const WEB_SCHEMES = new Set(['http:', 'https:', 'about:', 'data:', 'blob:', 'faibilo:', 'file:', 'chrome:', 'javascript:', 'ws:', 'wss:']);
+const WEB_SCHEMES = new Set(['http:', 'https:', 'about:', 'data:', 'blob:', 'faibilo:', 'file:', 'chrome:', 'javascript:', 'ws:', 'wss:', 'view-source:']);
 
 function isExternalAppUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return false;
@@ -992,6 +992,7 @@ function createTab(url = newTabUrl(), activate = true) {
     url,
     favicon: '',
     loading: false,
+    muted: false,
     loadProgress: 0,
     loadCompleting: false,
     loadError: false,
@@ -1133,6 +1134,9 @@ function bindWebview(tab) {
 
   tab.webview.addEventListener('dom-ready', () => {
     advanceTabLoadProgress(tab, 76);
+    if (tab.muted) {
+      try { tab.webview?.setAudioMuted?.(true); } catch {}
+    }
   });
 
   tab.webview.addEventListener('did-stop-loading', () => {
@@ -1195,7 +1199,7 @@ function bindWebview(tab) {
       window.faibilo.requestAppRedirect?.(url, tabOrigin);
       return;
     }
-    if (!url.startsWith('http') && !url.startsWith('file://')) return;
+    if (!url.startsWith('http') && !url.startsWith('file://') && !url.startsWith('view-source:')) return;
 
     if (settings.blockPopups !== false) {
       const blockOptions = {
@@ -1360,7 +1364,7 @@ function closeTab(id) {
     const removeIndex = tabs.findIndex((item) => item.id === id);
     if (removeIndex === -1) return;
     const [removed] = tabs.splice(removeIndex, 1);
-    if (removed && !removed.special && !removed.closing) {
+    if (removed && !removed.special) {
       closedTabs.push({
         id: removed.id,
         title: removed.title,
@@ -1433,6 +1437,62 @@ function bindTabsContainerEvents() {
     if (!tabBtn) return;
     event.preventDefault();
     closeTab(tabBtn.dataset.tabId);
+  });
+
+  tabsEl.addEventListener('contextmenu', async (event) => {
+    const tabBtn = event.target.closest('.tab');
+    if (!tabBtn) return;
+    event.preventDefault();
+    const tabId = tabBtn.dataset.tabId;
+    const tabIndex = tabs.findIndex((t) => t.id === tabId);
+    const tab = tabs[tabIndex];
+    if (!tab) return;
+
+    const action = await window.faibilo.showTabContextMenu?.({
+      tabId: tab.id,
+      isSpecial: Boolean(tab.special),
+      isActive: tab.id === activeTabId,
+      isSleeping: Boolean(tab.isSleeping),
+      isMuted: Boolean(tab.muted),
+      canReload: Boolean(!tab.special && tab.webview),
+      canDuplicate: !tab.special,
+      canCopyUrl: Boolean(!tab.special && tab.url && !isHomeUrl(tab.url)),
+      hasOtherTabs: tabs.length > 1,
+      hasTabsBelow: tabIndex >= 0 && tabIndex < tabs.length - 1,
+      canReopenClosed: closedTabs.length > 0,
+      tabCount: tabs.length
+    });
+
+    if (!action) return;
+    const currentIndex = tabs.findIndex((t) => t.id === tabId);
+    const currentTab = tabs[currentIndex];
+
+    if (action === 'new-tab') {
+      createTab(newTabUrl());
+    } else if (action === 'reload' && currentTab?.webview) {
+      if (currentTab.isSleeping) wakeTab(currentTab);
+      else currentTab.webview.reload();
+    } else if (action === 'duplicate' && currentTab && !currentTab.special) {
+      createTab(isHomeUrl(currentTab.url) ? newTabUrl() : currentTab.url);
+    } else if (action === 'toggle-mute' && currentTab && !currentTab.special) {
+      currentTab.muted = !currentTab.muted;
+      try { currentTab.webview?.setAudioMuted?.(currentTab.muted); } catch {}
+      scheduleTabsRender();
+    } else if (action === 'sleep' && currentTab && !currentTab.special && currentTab.id !== activeTabId) {
+      sleepTab(currentTab);
+    } else if (action === 'copy-url' && currentTab?.url) {
+      window.faibilo.copyToClipboard?.(currentTab.url);
+    } else if (action === 'move-window' && currentTab && !currentTab.special) {
+      detachTab(currentTab.id);
+    } else if (action === 'close' && currentTab) {
+      closeTab(currentTab.id);
+    } else if (action === 'close-others') {
+      tabs.filter((t) => t.id !== tabId).map((t) => t.id).forEach((id) => closeTab(id));
+    } else if (action === 'close-below' && currentIndex !== -1) {
+      tabs.slice(currentIndex + 1).map((t) => t.id).forEach((id) => closeTab(id));
+    } else if (action === 'reopen-closed') {
+      reopenClosedTab();
+    }
   });
 
   tabsEl.addEventListener('dragstart', (event) => {
@@ -1527,10 +1587,20 @@ function renderTabs() {
 
     const mediaSlot = button.querySelector('.tab-media-indicator-slot');
     if (mediaSlot) {
-      const mediaKey = tab.media ? `${tab.media.playing ? 'p' : 's'}-${tab.media.title}` : '';
+      const mediaKey = `${tab.muted ? 'm' : ''}-${tab.media ? `${tab.media.playing ? 'p' : 's'}-${tab.media.title}` : ''}`;
       if (mediaSlot.dataset.mediaKey !== mediaKey) {
         mediaSlot.dataset.mediaKey = mediaKey;
-        if (tab.media) {
+        if (tab.muted) {
+          mediaSlot.innerHTML = `
+            <span class="tab-media-indicator paused" title="Muted">
+              <svg class="speaker-icon muted" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="22" y1="9" x2="16" y2="15"></line>
+                <line x1="16" y1="9" x2="22" y2="15"></line>
+              </svg>
+            </span>
+          `;
+        } else if (tab.media) {
           const mediaTitleEsc = escapeHtml(tab.media.title);
           if (tab.media.playing) {
             mediaSlot.innerHTML = `
@@ -1872,11 +1942,16 @@ function openSideWebPanel(name, url) {
     }
   });
   sideWebview.addEventListener('new-window', (e) => {
-    if (isExternalAppUrl(e.url)) {
-      e.preventDefault?.();
+    e.preventDefault?.();
+    const target = e.url || '';
+    if (isExternalAppUrl(target)) {
       let origin = '';
       try { origin = new URL(url).origin; } catch {}
-      window.faibilo.requestAppRedirect?.(e.url, origin);
+      window.faibilo.requestAppRedirect?.(target, origin);
+      return;
+    }
+    if (target.startsWith('http') || target.startsWith('file://') || target.startsWith('view-source:')) {
+      createTab(target);
     }
   });
   sideWebview.addEventListener('permissionrequest', (e) => {
@@ -2627,7 +2702,7 @@ function runBrowserCommand(command) {
     }
   }
 
-  // Widget integration: open search/query from desktop widget.
+  // Widget integration: open search/query from desktop widget or context menu.
   // ipcMain sends: { type: 'widget-search', query }
   if (command && typeof command === 'object' && command.type === 'widget-search') {
     const q = String(command.query ?? '').trim();
@@ -2635,6 +2710,30 @@ function runBrowserCommand(command) {
     const url = normalizeInput(q);
     // Open in a new tab (safer than navigating current tab)
     createTab(url);
+  }
+
+  if (command && typeof command === 'object' && command.type === 'paste-and-go') {
+    const text = String(command.text ?? '').trim();
+    if (!text) return;
+    if (document.activeElement === address || Date.now() - lastAddressContextAt < 5000) {
+      address.value = text;
+      closeOmniboxSuggestions();
+      navigateTab(activeTab(), normalizeInput(text));
+    }
+  }
+
+  if (command && typeof command === 'object' && command.type === 'sync-tab-mute') {
+    const targetTab = tabs.find((t) => {
+      try {
+        return t.webview && typeof t.webview.getWebContentsId === 'function' && t.webview.getWebContentsId() === command.guestId;
+      } catch {
+        return false;
+      }
+    });
+    if (targetTab) {
+      targetTab.muted = Boolean(command.muted);
+      scheduleTabsRender();
+    }
   }
 }
 
@@ -3007,6 +3106,10 @@ $('#omniboxForm').addEventListener('submit', (event) => {
 });
 
 let addressSelectAllPending = true;
+let lastAddressContextAt = 0;
+address.addEventListener('contextmenu', () => {
+  lastAddressContextAt = Date.now();
+});
 address.addEventListener('focus', () => {
   if (addressSelectAllPending) {
     address.select();
@@ -4308,35 +4411,35 @@ const TOUR_STEPS = [
     step: 1,
     tag: 'Step 1 of 4 • Welcome',
     icon: 'compass',
-    headline: 'Welcome to Faibilo Browser',
-    desc: 'Engineered for extreme speed, complete privacy, and audio-reactive aesthetics. Here is a quick 1-minute walkthrough of your browser superpowers.',
+    headline: 'Welcome to Faibilo',
+    desc: 'A quick overview of Faibilo’s core browser features and shortcuts.',
     features: [
-      { icon: 'zap', title: '0ms Standby Tabs', text: 'Pre-warmed background tabs guarantee instant new tab loading with zero delay.' },
-      { icon: 'shield-check', title: 'Built-in Ad & Popup Blocker', text: 'Blocks intrusive banner ads, video sponsorships, and popups out of the box.' },
-      { icon: 'disc', title: 'Desktop Music Disc', text: 'A floating audio widget that follows your music and media anywhere on your desktop.' }
+      { icon: 'zap', title: 'Standby Tabs', text: 'Pre-warmed new tabs open without waiting for a fresh renderer.' },
+      { icon: 'shield-check', title: 'Built-in Ad & Popup Blocker', text: 'Blocks banner ads, tracking requests, and unwanted popups by default.' },
+      { icon: 'disc', title: 'Desktop Media Disc', text: 'A compact floating controller for audio and video playing in your tabs.' }
     ]
   },
   {
     step: 2,
-    tag: 'Step 2 of 4 • Music Disc Widget',
+    tag: 'Step 2 of 4 • Media Disc',
     icon: 'disc',
-    headline: 'Music Disc & Right-Click Desktop Search',
-    desc: 'Control playing media from any tab right on your desktop, with an awesome hidden desktop search shortcut!',
+    headline: 'Media Disc & Quick Search',
+    desc: 'Control playing media from anywhere on your desktop, with quick search on right-click.',
     features: [
       {
         icon: 'settings',
         title: 'How to Enable',
-        text: 'Go to Settings → Appearance → "Show desktop media disk" (or toggle it using the button below).'
+        text: 'Open Settings → Appearance → "Show desktop media disk", or toggle it directly below.'
       },
       {
         icon: 'rotate-cw',
-        title: 'Left-Click & Drag',
-        text: 'Drag the vinyl disc anywhere on your screen. Left-click to play/pause, skip tracks, or jump straight to the playing tab.'
+        title: 'Click & Drag',
+        text: 'Drag the disc anywhere on your screen. Click to play/pause, skip tracks, or switch to the media tab.'
       },
       {
         icon: 'search',
-        title: 'Right-Click Secret Feature',
-        text: 'Right-click the disc anytime to instantly pop open the Quick Search Workspace without switching windows! Right-click again to collapse.'
+        title: 'Right-Click Search',
+        text: 'Right-click the disc to open Quick Search without switching windows, then right-click again to close.'
       }
     ],
     action: 'widget'
@@ -4345,43 +4448,43 @@ const TOUR_STEPS = [
     step: 3,
     tag: 'Step 3 of 4 • Appearance & Themes',
     icon: 'palette',
-    headline: 'Clean Built-in Themes',
+    headline: 'Built-in Themes',
     desc: 'Switch between balanced built-in themes and optional ambient video glow.',
     features: [
       {
         icon: 'palette',
-        title: 'Curated Theme Presets',
+        title: 'Theme Presets',
         text: 'Choose between Indigo (Default), Midnight, Carbon, Forest, or Sunrise in Settings → Appearance.'
       },
       {
         icon: 'camera',
         title: 'Ambient Video Glow',
-        text: 'Optionally synchronize soft ambient backlighting around your browser with video playback.'
+        text: 'Optionally tint the area around the viewport based on playing video.'
       }
     ],
     action: 'themes'
   },
   {
     step: 4,
-    tag: 'Step 4 of 4 • Speed & Privacy',
+    tag: 'Step 4 of 4 • Performance & Privacy',
     icon: 'zap',
-    headline: 'Smart Tab Sleeping & Ephemeral Privacy',
-    desc: 'Keep your PC lightning fast and your browsing sessions strictly isolated.',
+    headline: 'Tab Sleeping & Private Windows',
+    desc: 'Keep memory usage low and keep private sessions isolated.',
     features: [
       {
         icon: 'minus',
         title: 'Inactive Tab Sleeping',
-        text: 'Tabs that have been idle sleep automatically to save CPU & RAM, waking up in milliseconds when clicked.'
+        text: 'Idle tabs automatically suspend to save CPU and RAM, then reload when selected.'
       },
       {
         icon: 'shield',
-        title: 'Ephemeral Private Browsing',
-        text: 'Permissions and browsing history in private windows are strictly in-memory and destroyed completely when closed.'
+        title: 'Private Browsing',
+        text: 'Private windows keep history, cookies, and permissions in memory and clear them when closed.'
       },
       {
         icon: 'arrow-right',
-        title: 'Predictive Hover Preloading',
-        text: 'Hovering over navigation buttons speculatively pre-connects in the background for zero-latency clicks.'
+        title: 'Link & Navigation Preconnect',
+        text: 'Hovering navigation controls starts connections early so pages respond faster.'
       }
     ]
   }

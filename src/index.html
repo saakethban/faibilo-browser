@@ -141,17 +141,15 @@
           </div>
           <div class="empty-tabs-view hidden" id="emptyTabsView">
             <div class="empty-tabs-card">
-              <div class="empty-tabs-glow"></div>
               <div class="empty-tabs-icon-wrap">
                 <img src="./assets/Faibilo-logo.png" alt="Faibilo" class="empty-tabs-logo" />
-                <div class="empty-tabs-pulse"></div>
               </div>
-              <h2 class="empty-tabs-title">Open a new tab to get started</h2>
-              <p class="empty-tabs-desc">All tabs are closed. Search the web, explore your favorite sites, or jump into productivity apps with instant speed.</p>
+              <h2 class="empty-tabs-title">No tabs open</h2>
+              <p class="empty-tabs-desc">Open a new tab to start browsing, or adjust your preferences in Settings.</p>
               <div class="empty-tabs-actions">
                 <button type="button" class="empty-tabs-btn primary" id="emptyTabsNewTabBtn">
                   <span class="icon-slot" data-icon="plus"></span>
-                  <span>Open New Tab</span>
+                  <span>New Tab</span>
                   <kbd class="shortcut-pill">Ctrl + T</kbd>
                 </button>
                 <button type="button" class="empty-tabs-btn secondary" id="emptyTabsSettingsBtn">
@@ -160,7 +158,7 @@
                 </button>
                 <button type="button" class="empty-tabs-btn secondary" id="emptyTabsTourBtn" onclick="window.startTour &amp;&amp; window.startTour(0)">
                   <span class="icon-slot" data-icon="compass"></span>
-                  <span>Quick Tour</span>
+                  <span>Browser Guide</span>
                 </button>
               </div>
             </div>
@@ -310,43 +308,38 @@
                 </article>
 
                 <article class="settings-card tour-showcase-card" id="tourSettingsCard">
-                  <div class="tour-showcase-glow" aria-hidden="true"></div>
                   <div class="tour-showcase-header">
                     <div class="tour-badge-pill">
-                      <svg class="tour-sparkle" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>
-                      </svg>
-                      <span>Interactive Onboarding</span>
+                      <span>Feature Guide</span>
                     </div>
-                    <span class="tour-version-chip">Quick Tour</span>
+                    <span class="tour-version-chip">4 steps</span>
                   </div>
 
                   <div class="tour-showcase-content">
-                    <h3 class="tour-showcase-title">Discover Faibilo Features</h3>
+                    <h3 class="tour-showcase-title">Faibilo Walkthrough</h3>
                     <p class="tour-showcase-desc">
-                      Take a quick 60-second walkthrough of the Music Disc, vertical tabs, theme presets, and memory-saving sleeping tabs.
+                      Review how the Desktop Media Disc, vertical tabs, built-in themes, and tab sleeping work.
                     </p>
                   </div>
 
                   <div class="tour-feature-pills">
-                    <span class="tour-pill"><span class="pill-icon">♬</span> Music Disc &amp; Search</span>
-                    <span class="tour-pill"><span class="pill-icon">⚡</span> 0ms Instant Tabs</span>
-                    <span class="tour-pill"><span class="pill-icon">🎨</span> Clean Themes</span>
-                    <span class="tour-pill"><span class="pill-icon">🛡️</span> Ephemeral Incognito</span>
+                    <span class="tour-pill">Media Disc</span>
+                    <span class="tour-pill">Standby Tabs</span>
+                    <span class="tour-pill">Built-in Themes</span>
+                    <span class="tour-pill">Private Windows</span>
                   </div>
 
                   <div class="tour-btn-wrap">
                     <button class="tour-hero-btn" id="startTourBtn" type="button" onclick="window.startTour &amp;&amp; window.startTour(0)">
-                      <div class="tour-btn-glow" aria-hidden="true"></div>
                       <span class="tour-btn-icon-wrap">
-                        <svg class="compass-anim" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           <circle cx="12" cy="12" r="10"></circle>
                           <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
                         </svg>
                       </span>
-                      <span class="tour-btn-label">Start Interactive Tour</span>
+                      <span class="tour-btn-label">Open Walkthrough</span>
                     </button>
-                    <span class="tour-duration-hint">~1 minute • Replayable anytime</span>
+                    <span class="tour-duration-hint">About 1 minute</span>
                   </div>
                 </article>
               </section>

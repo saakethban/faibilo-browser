@@ -215,15 +215,20 @@ function fetchText(url, timeoutMs = 8000) {
   });
 }
 
+const DEFAULT_VERSION_FILE_URL = 'https://raw.githubusercontent.com/saakethban/faibilo-version-/refs/heads/main/version.txt';
+
 function resolveVersionFileUrl() {
   const directUrl = String(process.env.FAIBILO_VERSION_URL || '').trim();
   if (directUrl) return directUrl;
 
   const repoUrl = String(process.env.FAIBILO_UPDATE_REPO || '').trim();
-  if (!repoUrl) return '';
+  if (repoUrl) {
+    const branch = String(process.env.FAIBILO_UPDATE_BRANCH || 'main').trim() || 'main';
+    const resolved = versionFileUrlFromRepo(repoUrl, branch);
+    if (resolved) return resolved;
+  }
 
-  const branch = String(process.env.FAIBILO_UPDATE_BRANCH || 'main').trim() || 'main';
-  return versionFileUrlFromRepo(repoUrl, branch);
+  return DEFAULT_VERSION_FILE_URL;
 }
 
 function installerFileName(downloadUrl, version) {

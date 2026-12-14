@@ -1,5 +1,7 @@
 require('events').EventEmitter.defaultMaxListeners = 50;
-const { app, BrowserWindow, Menu, Tray, dialog, ipcMain, shell, session, screen, webContents, Notification, nativeImage, desktopCapturer } = require('electron');
+const { app, BrowserWindow, Menu, MenuItem, Tray, dialog, ipcMain, shell, session, screen, webContents, Notification, nativeImage, desktopCapturer, clipboard, nativeTheme } = require('electron');
+
+nativeTheme.themeSource = 'dark';
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
@@ -637,8 +639,364 @@ app.commandLine.appendSwitch('disk-cache-dir', cachePath);
 app.commandLine.appendSwitch('disk-cache-size', String(1024 * 1024 * 1024));
 app.commandLine.appendSwitch('media-cache-size', String(512 * 1024 * 1024));
 
+function getHostWindowFromContents(contents) {
+  try {
+    const hostContents = typeof contents?.getHostWebContents === 'function'
+      ? contents.getHostWebContents()
+      : null;
+    const direct = (hostContents && BrowserWindow.fromWebContents(hostContents))
+      || BrowserWindow.fromWebContents(contents);
+    if (direct && !direct.isDestroyed() && browserWindows.has(direct)) {
+      return direct;
+    }
+    return findReusableBrowserWindow();
+  } catch {
+    return findReusableBrowserWindow();
+  }
+}
+
+async function saveWebContentsPage(wc, parentWin) {
+  if (!wc || wc.isDestroyed()) return;
+  let title = wc.getTitle() || 'page';
+  title = title.replace(/[\\/:*?"<>|]/g, '_');
+  const defaultPath = path.join(appSettings.downloadPath || app.getPath('downloads'), `${title}.html`);
+
+  const targetWindow = parentWin && !parentWin.isDestroyed() ? parentWin : getHostWindowFromContents(wc);
+  const { canceled, filePath } = await dialog.showSaveDialog(targetWindow, {
+    title: 'Save Page As',
+    defaultPath,
+    filters: [
+      { name: 'Webpage, Complete', extensions: ['html'] },
+      { name: 'Webpage, HTML Only', extensions: ['html', 'htm'] }
+    ]
+  });
+
+  if (!canceled && filePath) {
+    wc.savePage(filePath, 'HTMLComplete')
+      .then(() => console.log('Page saved successfully:', filePath))
+      .catch((err) => console.error('Failed to save page:', err));
+  }
+}
+
+function buildWebviewContextMenu(contents, params) {
+  const hostWin = getHostWindowFromContents(contents);
+  const template = [];
+  const pageUrl = params.pageURL || contents.getURL() || '';
+  const isInternalStart = /\/start\.html(?:$|[?#])/i.test(pageUrl);
+  const isWebPage = /^https?:\/\//i.test(pageUrl);
+  const selected = String(params.selectionText || '').trim();
+
+  // 1. Spellcheck suggestions
+  if (params.isEditable && params.misspelledWord) {
+    const suggestions = Array.isArray(params.dictionarySuggestions)
+      ? params.dictionarySuggestions.slice(0, 5)
+      : [];
+    if (suggestions.length) {
+      suggestions.forEach((suggestion) => {
+        template.push({
+          label: suggestion,
+          click: () => contents.replaceMisspelling(suggestion)
+        });
+      });
+    } else {
+      template.push({ label: 'No spelling suggestions', enabled: false });
+    }
+    template.push({
+      label: 'Add to dictionary',
+      click: () => contents.session?.addWordToSpellCheckerDictionary?.(params.misspelledWord)
+    });
+    template.push({ type: 'separator' });
+  }
+
+  // 2. Link actions
+  if (params.linkURL) {
+    template.push(
+      {
+        label: 'Open link in new tab',
+        click: () => hostWin?.webContents.send('open-url-in-tab', params.linkURL)
+      },
+      {
+        label: 'Open link in new window',
+        click: () => createWindow(params.linkURL)
+      },
+      {
+        label: 'Open link in new private window',
+        click: () => createWindow(params.linkURL, { isIncognito: true })
+      },
+      { type: 'separator' },
+      {
+        label: 'Save link as…',
+        click: () => contents.downloadURL(params.linkURL)
+      },
+      {
+        label: 'Copy link address',
+        click: () => clipboard.writeText(params.linkURL)
+      }
+    );
+    if (params.linkText && params.linkText.trim()) {
+      template.push({
+        label: 'Copy link text',
+        click: () => clipboard.writeText(params.linkText.trim())
+      });
+    }
+    template.push({ type: 'separator' });
+  }
+
+  // 3. Image / Video / Audio actions
+  if (params.mediaType === 'image' || params.hasImageContents) {
+    if (params.srcURL) {
+      template.push({
+        label: 'Open image in new tab',
+        click: () => hostWin?.webContents.send('open-url-in-tab', params.srcURL)
+      });
+      template.push({
+        label: 'Save image as…',
+        click: () => contents.downloadURL(params.srcURL)
+      });
+    }
+    template.push({
+      label: 'Copy image',
+      click: () => contents.copyImageAt(params.x, params.y)
+    });
+    if (params.srcURL) {
+      template.push({
+        label: 'Copy image address',
+        click: () => clipboard.writeText(params.srcURL)
+      });
+    }
+    template.push({ type: 'separator' });
+  } else if ((params.mediaType === 'video' || params.mediaType === 'audio') && params.srcURL) {
+    const mediaLabel = params.mediaType === 'video' ? 'video' : 'audio';
+    template.push(
+      {
+        label: `Open ${mediaLabel} in new tab`,
+        click: () => hostWin?.webContents.send('open-url-in-tab', params.srcURL)
+      },
+      {
+        label: `Save ${mediaLabel} as…`,
+        click: () => contents.downloadURL(params.srcURL)
+      },
+      {
+        label: `Copy ${mediaLabel} address`,
+        click: () => clipboard.writeText(params.srcURL)
+      },
+      { type: 'separator' }
+    );
+  }
+
+  // 4. Editable input controls
+  if (params.isEditable) {
+    const flags = params.editFlags || {};
+    template.push(
+      { label: 'Undo', role: 'undo', enabled: Boolean(flags.canUndo) },
+      { label: 'Redo', role: 'redo', enabled: Boolean(flags.canRedo) },
+      { type: 'separator' },
+      { label: 'Cut', role: 'cut', enabled: Boolean(flags.canCut) },
+      { label: 'Copy', role: 'copy', enabled: Boolean(flags.canCopy) },
+      { label: 'Paste', role: 'paste', enabled: Boolean(flags.canPaste) },
+      { label: 'Paste as plain text', role: 'pasteAndMatchStyle', enabled: Boolean(flags.canPaste) },
+      { label: 'Delete', role: 'delete', enabled: Boolean(flags.canDelete) },
+      { type: 'separator' },
+      { label: 'Select all', role: 'selectAll', enabled: Boolean(flags.canSelectAll) },
+      { type: 'separator' }
+    );
+  } else if (selected) {
+    // 5. Text selection controls
+    const preview = selected.length > 26 ? `${selected.slice(0, 26)}…` : selected;
+    template.push(
+      { label: 'Copy', role: 'copy' },
+      {
+        label: `Search web for "${preview}"`,
+        click: () => hostWin?.webContents.send('browser-command', { type: 'widget-search', query: selected })
+      },
+      { label: 'Select all', role: 'selectAll' },
+      { type: 'separator' }
+    );
+  }
+
+  // 6. Standard page navigation & tools (shown on background or non-editable context)
+  if (!params.isEditable && !params.linkURL && !params.hasImageContents && params.mediaType === 'none' && !selected) {
+    template.push(
+      { label: 'Back', enabled: contents.canGoBack(), click: () => contents.goBack() },
+      { label: 'Forward', enabled: contents.canGoForward(), click: () => contents.goForward() },
+      { label: 'Reload', click: () => contents.reload() },
+      { type: 'separator' }
+    );
+    if (!isInternalStart) {
+      template.push(
+        { label: 'Save as…', click: () => saveWebContentsPage(contents, hostWin) },
+        { label: 'Print…', click: () => contents.print() },
+        { label: 'Find in page', click: () => hostWin?.webContents.send('browser-command', 'find') }
+      );
+      if (isWebPage) {
+        template.push({
+          label: 'Copy page address',
+          click: () => clipboard.writeText(pageUrl)
+        });
+      }
+      template.push(
+        {
+          label: contents.isAudioMuted() ? 'Unmute site' : 'Mute site',
+          click: () => {
+            const nextMuted = !contents.isAudioMuted();
+            contents.setAudioMuted(nextMuted);
+            hostWin?.webContents.send('browser-command', {
+              type: 'sync-tab-mute',
+              guestId: contents.id,
+              muted: nextMuted
+            });
+          }
+        },
+        { type: 'separator' }
+      );
+    }
+  }
+
+  if (params.frameURL && params.frameURL !== pageUrl && !isInternalStart) {
+    template.push({
+      label: 'Open frame in new tab',
+      click: () => hostWin?.webContents.send('open-url-in-tab', params.frameURL)
+    });
+  }
+
+  if (isWebPage && !params.isEditable && !pageUrl.startsWith('view-source:')) {
+    template.push({
+      label: 'View page source',
+      click: () => hostWin?.webContents.send('open-url-in-tab', `view-source:${pageUrl}`)
+    });
+  }
+
+  template.push({
+    label: 'Inspect',
+    click: () => contents.inspectElement(params.x, params.y)
+  });
+
+  // Remove trailing or duplicate separators cleanly
+  const cleaned = [];
+  for (const item of template) {
+    if (item.type === 'separator') {
+      if (!cleaned.length || cleaned[cleaned.length - 1].type === 'separator') continue;
+    }
+    cleaned.push(item);
+  }
+  if (cleaned.length && cleaned[cleaned.length - 1].type === 'separator') {
+    cleaned.pop();
+  }
+  return Menu.buildFromTemplate(cleaned);
+}
+
+function parsePopupDimensions(features = '') {
+  const raw = String(features || '');
+  const widthMatch = raw.match(/(?:^|,|\s)(?:width|innerWidth)\s*=\s*(\d+)/i);
+  const heightMatch = raw.match(/(?:^|,|\s)(?:height|innerHeight)\s*=\s*(\d+)/i);
+  const w = widthMatch ? Math.max(400, Math.min(1240, parseInt(widthMatch[1], 10))) : 520;
+  const h = heightMatch ? Math.max(420, Math.min(860, parseInt(heightMatch[1], 10))) : 680;
+  return { width: w, height: h };
+}
+
+function isPopupWindowRequired({ url = '', frameName = '', features = '', disposition = '' } = {}) {
+  const rawFeatures = String(features || '').trim();
+  const hasExplicitPopupFeatures = /\b(width|height|innerwidth|innerheight|left|top|popup|toolbar|menubar|location|status)\b/i.test(rawFeatures);
+  if (hasExplicitPopupFeatures) return true;
+
+  if (!url || url === 'about:blank') return disposition === 'new-window';
+
+  const cleanFrame = String(frameName || '').trim().toLowerCase();
+  const isNamedChild = cleanFrame && !['_blank', '_self', '_parent', '_top'].includes(cleanFrame);
+  if (isNamedChild && disposition === 'new-window') return true;
+
+  if (disposition === 'new-window') {
+    const authOrPaymentPattern = /(?:oauth|authorize|signin|sign-in|login|sso|auth\/|accounts\.google\.com|login\.microsoftonline\.com|github\.com\/login|discord\.com\/oauth2|checkout\.stripe\.com|paypal\.com\/checkout)/i;
+    if (authOrPaymentPattern.test(url)) return true;
+  }
+
+  return false;
+}
+
+function isBlockedPopupOrAdUrl(url) {
+  const isAdBlockingActive = appSettings.blockAds !== false || appSettings.blockTrackers !== false;
+  const isPopupBlockingActive = appSettings.blockPopups !== false;
+  const blockOptions = {
+    whitelistedDomains: appSettings.whitelistedDomains || [],
+    customBlockRules: appSettings.customBlockRules || []
+  };
+  return Boolean(
+    (isAdBlockingActive && isBlockedUrl(url, blockOptions)) ||
+    (isPopupBlockingActive && isPopupUrl(url, blockOptions))
+  );
+}
+
+function styleCreatedPopupWindow(popupWin, sourceContents) {
+  if (!popupWin || popupWin.isDestroyed()) return;
+  const hostWin = getHostWindowFromContents(sourceContents);
+  const isIncognito = sourceContents?.session === session.fromPartition('incognito');
+
+  popupWin.setMenu(null);
+  popupWin.setMenuBarVisibility(false);
+  try {
+    popupWin.setIcon(path.join(__dirname, 'assets', 'Faibilo-logo.png'));
+  } catch {}
+  popupWin.setTitle(isIncognito ? 'Faibilo (Private)' : 'Faibilo');
+
+  popupWin.on('page-title-updated', (event, title) => {
+    event.preventDefault();
+    if (!popupWin.isDestroyed()) {
+      popupWin.setTitle(`${title || 'Popup'} — Faibilo${isIncognito ? ' (Private)' : ''}`);
+    }
+  });
+
+  popupWin.webContents.on('before-input-event', (event, input) => {
+    if (input?.type !== 'keyDown') return;
+    if (input.key === 'F12') {
+      event.preventDefault();
+      popupWin.webContents.toggleDevTools();
+    } else if (input.key === 'F5' || ((input.control || input.meta) && input.key.toLowerCase() === 'r')) {
+      event.preventDefault();
+      popupWin.webContents.reload();
+    } else if ((input.control || input.meta) && input.key.toLowerCase() === 'w') {
+      event.preventDefault();
+      popupWin.close();
+    }
+  });
+
+  popupWin.webContents.on('context-menu', (_ctxEvent, params) => {
+    if (popupWin.isDestroyed()) return;
+    const menu = buildWebviewContextMenu(popupWin.webContents, params);
+    const currentUrl = popupWin.webContents.getURL();
+    if (currentUrl && /^https?:\/\//i.test(currentUrl)) {
+      menu.insert(0, new MenuItem({ type: 'separator' }));
+      menu.insert(0, new MenuItem({
+        label: 'Open in main Faibilo tab',
+        click: () => {
+          if (hostWin && !hostWin.isDestroyed()) {
+            showBrowserWindow(hostWin);
+            hostWin.webContents.send('open-url-in-tab', currentUrl);
+          } else {
+            openUrlInBrowser(currentUrl);
+          }
+          if (!popupWin.isDestroyed()) popupWin.close();
+        }
+      }));
+    }
+    menu.popup({ window: popupWin });
+  });
+}
+
 app.on('web-contents-created', (_event, contents) => {
   contents.setMaxListeners(50);
+
+  if (contents.getType() === 'webview') {
+    contents.on('context-menu', (_ctxEvent, params) => {
+      const hostWin = getHostWindowFromContents(contents);
+      if (!hostWin || hostWin.isDestroyed()) return;
+      const menu = buildWebviewContextMenu(contents, params);
+      menu.popup({ window: hostWin });
+    });
+
+    contents.on('did-create-window', (popupWin) => {
+      styleCreatedPopupWindow(popupWin, contents);
+    });
+  }
 
   contents.on('will-navigate', (event, url) => {
     if (isExternalAppUrl(url)) {
@@ -654,12 +1012,56 @@ app.on('web-contents-created', (_event, contents) => {
     }
   });
 
-  contents.setWindowOpenHandler(({ url }) => {
+  contents.setWindowOpenHandler(({ url, frameName, features, disposition }) => {
     if (isExternalAppUrl(url)) {
       handleExternalAppRedirection(contents, url);
       return { action: 'deny' };
     }
-    return { action: 'allow' };
+
+    const hostWin = getHostWindowFromContents(contents);
+
+    if (url && isBlockedPopupOrAdUrl(url)) {
+      appSettings.blockedCount = (appSettings.blockedCount || 0) + 1;
+      hostWin?.webContents.send('adblock:blocked', { url, type: 'popup' });
+      return { action: 'deny' };
+    }
+
+    // Only allow a standalone popup window when a popup is genuinely required
+    // (e.g., sized window.open() or OAuth/payment flows needing window.opener).
+    // All standard new-tab links open as tabs inside the Faibilo browser window.
+    if (isPopupWindowRequired({ url, frameName, features, disposition })) {
+      const bounds = parsePopupDimensions(features);
+      const isIncognito = contents.session === session.fromPartition('incognito');
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: bounds.width,
+          height: bounds.height,
+          minWidth: 400,
+          minHeight: 420,
+          title: isIncognito ? 'Faibilo (Private)' : 'Faibilo',
+          icon: path.join(__dirname, 'assets', 'Faibilo-logo.png'),
+          backgroundColor: isIncognito ? '#09060c' : '#121329',
+          autoHideMenuBar: true,
+          webPreferences: {
+            partition: isIncognito ? 'incognito' : 'persist:faibilo',
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true
+          }
+        }
+      };
+    }
+
+    if (url && (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('file://') || url.startsWith('view-source:'))) {
+      if (hostWin && !hostWin.isDestroyed()) {
+        if (disposition !== 'background-tab') showBrowserWindow(hostWin);
+        hostWin.webContents.send('open-url-in-tab', url);
+      } else {
+        openUrlInBrowser(url);
+      }
+    }
+    return { action: 'deny' };
   });
 });
 
@@ -848,7 +1250,7 @@ function normalizeOrigin(origin) {
 }
 
 const DANGEROUS_SCHEMES = new Set(['file:', 'javascript:', 'data:', 'vbscript:', 'shell:', 'disk:']);
-const WEB_SCHEMES = new Set(['http:', 'https:', 'about:', 'data:', 'blob:', 'faibilo:', 'file:', 'chrome:', 'javascript:', 'ws:', 'wss:']);
+const WEB_SCHEMES = new Set(['http:', 'https:', 'about:', 'data:', 'blob:', 'faibilo:', 'file:', 'chrome:', 'javascript:', 'ws:', 'wss:', 'view-source:']);
 
 const KNOWN_PROTOCOL_APPS = {
   discord: 'Discord',
@@ -1143,8 +1545,8 @@ async function clearIncognitoSession() {
 }
 
 function createWindow(initialUrl = '', options = {}) {
-  const titleBarColor = options.isIncognito ? '#130f1a' : '#111815';
-  const titleBarSymbolColor = options.isIncognito ? '#f5f3ff' : '#f4f7f1';
+  const titleBarColor = options.isIncognito ? '#130f1a' : '#1c1d3b';
+  const titleBarSymbolColor = options.isIncognito ? '#f5f3ff' : '#f1f2fb';
 
   const browserWindow = new BrowserWindow({
     width: 1360,
@@ -1153,7 +1555,7 @@ function createWindow(initialUrl = '', options = {}) {
     minHeight: 620,
     title: options.isIncognito ? 'Faibilo (Private)' : 'Faibilo',
     icon: path.join(__dirname, 'assets', 'Faibilo-logo.png'),
-    backgroundColor: options.isIncognito ? '#09060c' : '#0f1412',
+    backgroundColor: options.isIncognito ? '#09060c' : '#121329',
     show: options.show ?? true,
     titleBarStyle: 'hidden',
     titleBarOverlay: {
@@ -1252,6 +1654,45 @@ function createWindow(initialUrl = '', options = {}) {
 
   browserWindow.loadFile(path.join(__dirname, 'index.html'), { query });
 
+  browserWindow.webContents.on('context-menu', (_ctxEvent, params) => {
+    const selected = String(params.selectionText || '').trim();
+    const template = [];
+
+    if (params.isEditable) {
+      const flags = params.editFlags || {};
+      const clipText = String(clipboard.readText() || '').trim();
+      template.push(
+        { label: 'Undo', role: 'undo', enabled: Boolean(flags.canUndo) },
+        { label: 'Redo', role: 'redo', enabled: Boolean(flags.canRedo) },
+        { type: 'separator' },
+        { label: 'Cut', role: 'cut', enabled: Boolean(flags.canCut) },
+        { label: 'Copy', role: 'copy', enabled: Boolean(flags.canCopy) },
+        { label: 'Paste', role: 'paste', enabled: Boolean(flags.canPaste) },
+        {
+          label: 'Paste and go',
+          enabled: Boolean(clipText),
+          click: () => browserWindow.webContents.send('browser-command', { type: 'paste-and-go', text: clipText })
+        },
+        { label: 'Delete', role: 'delete', enabled: Boolean(flags.canDelete) },
+        { type: 'separator' },
+        { label: 'Select all', role: 'selectAll', enabled: Boolean(flags.canSelectAll) }
+      );
+    } else if (selected) {
+      const preview = selected.length > 26 ? `${selected.slice(0, 26)}…` : selected;
+      template.push(
+        { label: 'Copy', role: 'copy' },
+        {
+          label: `Search web for "${preview}"`,
+          click: () => browserWindow.webContents.send('browser-command', { type: 'widget-search', query: selected })
+        }
+      );
+    }
+
+    if (template.length) {
+      Menu.buildFromTemplate(template).popup({ window: browserWindow });
+    }
+  });
+
   browserWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (isExternalAppUrl(url)) {
       handleExternalAppRedirection(browserWindow.webContents, url);
@@ -1270,8 +1711,8 @@ function createWindow(initialUrl = '', options = {}) {
       browserWindow.webContents.send('adblock:blocked', { url, type: 'popup' });
       return { action: 'deny' };
     }
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      openUrlInBrowser(url);
+    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('view-source:')) {
+      browserWindow.webContents.send('open-url-in-tab', url);
     } else {
       shell.openExternal(url);
     }
@@ -1805,25 +2246,66 @@ ipcMain.handle('window:newBrowserWindow', (_event, url, options) => {
 ipcMain.handle('window:save-page', async (event, wcId) => {
   const wc = webContents.fromId(wcId);
   if (!wc) return;
-  
-  let title = wc.getTitle() || 'page';
-  title = title.replace(/[\\/:*?"<>|]/g, '_');
-  const defaultPath = path.join(appSettings.downloadPath || app.getPath('downloads'), `${title}.html`);
-  
-  const { canceled, filePath } = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
-    title: 'Save Page As',
-    defaultPath,
-    filters: [
-      { name: 'Webpage, Complete', extensions: ['html'] },
-      { name: 'Webpage, HTML Only', extensions: ['html', 'htm'] }
-    ]
+  await saveWebContentsPage(wc, BrowserWindow.fromWebContents(event.sender));
+});
+
+ipcMain.handle('clipboard:write', (_event, text) => {
+  clipboard.writeText(String(text || ''));
+  return true;
+});
+
+ipcMain.handle('tab:context-menu', (event, info = {}) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win || win.isDestroyed()) return null;
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (action) => {
+      if (settled) return;
+      settled = true;
+      resolve(action || null);
+    };
+
+    const template = [
+      { label: 'New tab', click: () => finish('new-tab') },
+      { type: 'separator' },
+      { label: 'Reload', enabled: Boolean(info.canReload), click: () => finish('reload') },
+      { label: 'Duplicate', enabled: Boolean(info.canDuplicate), click: () => finish('duplicate') },
+      {
+        label: info.isMuted ? 'Unmute site' : 'Mute site',
+        enabled: !info.isSpecial,
+        click: () => finish('toggle-mute')
+      },
+      {
+        label: 'Put tab to sleep',
+        enabled: !info.isSpecial && !info.isActive && !info.isSleeping,
+        click: () => finish('sleep')
+      },
+      { type: 'separator' },
+      {
+        label: 'Copy page address',
+        enabled: Boolean(info.canCopyUrl),
+        click: () => finish('copy-url')
+      },
+      {
+        label: 'Move to new window',
+        enabled: !info.isSpecial && Number(info.tabCount) > 1,
+        click: () => finish('move-window')
+      },
+      { type: 'separator' },
+      { label: 'Close tab', click: () => finish('close') },
+      { label: 'Close other tabs', enabled: Boolean(info.hasOtherTabs), click: () => finish('close-others') },
+      { label: 'Close tabs below', enabled: Boolean(info.hasTabsBelow), click: () => finish('close-below') },
+      { type: 'separator' },
+      { label: 'Reopen closed tab', enabled: Boolean(info.canReopenClosed), click: () => finish('reopen-closed') }
+    ];
+
+    const menu = Menu.buildFromTemplate(template);
+    menu.popup({
+      window: win,
+      callback: () => setTimeout(() => finish(null), 50)
+    });
   });
-  
-  if (!canceled && filePath) {
-    wc.savePage(filePath, 'HTMLComplete')
-      .then(() => console.log('Page saved successfully:', filePath))
-      .catch((err) => console.error('Failed to save page:', err));
-  }
 });
 
 ipcMain.handle('permission:respond', (event, requestId, allowed) => {
