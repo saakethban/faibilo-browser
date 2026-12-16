@@ -7,305 +7,459 @@
     <link rel="stylesheet" href="./start.css" />
   </head>
   <body>
-    <div class="backdrop" aria-hidden="true"></div>
+    <!-- Scenic Vector Landscape Backdrop -->
+    <div class="backdrop" aria-hidden="true">
+      <svg class="scenic-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--scenic-sky-top)" />
+            <stop offset="52%" stop-color="var(--scenic-sky-mid)" />
+            <stop offset="100%" stop-color="var(--scenic-sky-low)" />
+          </linearGradient>
+          <linearGradient id="mistGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(255,255,255,0)" />
+            <stop offset="55%" stop-color="rgba(255,236,252,0.22)" />
+            <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#skyGrad)" />
+        <!-- Soft atmospheric clouds -->
+        <path d="M-40 165 Q 240 130 520 175 T 1120 155 T 1640 180 L 1640 245 Q 1160 220 680 248 T -40 225 Z" fill="rgba(255,235,248,0.22)" />
+        <path d="M120 75 Q 420 55 760 88 T 1460 72 L 1640 128 Q 1080 112 580 134 T 80 118 Z" fill="rgba(255,240,250,0.16)" />
+        <path d="M260 290 Q 610 260 960 295 T 1620 278 L 1620 342 Q 1020 322 520 348 T 200 330 Z" fill="rgba(255,228,246,0.18)" />
+        <!-- Far ridges -->
+        <path d="M0 545 L175 412 L345 488 L560 355 L780 485 L1030 375 L1270 468 L1460 388 L1600 452 L1600 900 L0 900 Z" fill="var(--scenic-ridge-1)" />
+        <!-- Mid ridges -->
+        <path d="M0 605 L190 482 L415 568 L675 438 L920 555 L1185 452 L1410 538 L1600 475 L1600 900 L0 900 Z" fill="var(--scenic-ridge-2)" />
+        <!-- Horizon mist band -->
+        <rect x="0" y="510" width="1600" height="170" fill="url(#mistGrad)" />
+        <!-- Near valley silhouette -->
+        <path d="M0 682 L260 618 L540 676 L830 612 L1140 678 L1420 615 L1600 662 L1600 900 L0 900 Z" fill="var(--scenic-ridge-3)" />
+        <!-- Pine silhouette treeline -->
+        <path d="M0 735 L18 672 L36 735 L58 648 L80 735 L105 688 L130 735 L155 628 L182 735 L208 665 L235 735 L268 690 L298 735 L335 660 L370 735 L408 682 L446 735 L488 674 L528 735 L575 692 L620 735 L665 678 L710 735 L765 694 L818 735 L865 680 L912 735 L965 668 L1018 735 L1068 688 L1120 735 L1168 656 L1215 735 L1264 676 L1312 735 L1360 645 L1405 735 L1448 672 L1492 735 L1532 618 L1568 735 L1600 658 L1600 900 L0 900 Z" fill="var(--scenic-tree-far)" />
+        <path d="M0 900 L0 595 L32 455 L64 610 L96 520 L132 678 L168 585 L212 735 L268 685 L330 785 L435 818 L575 842 L795 858 L1015 838 L1210 795 L1340 728 L1412 615 L1462 720 L1505 510 L1548 640 L1582 430 L1600 540 L1600 900 Z" fill="var(--scenic-tree-near)" />
+      </svg>
+      <div class="scenic-scrim"></div>
+    </div>
 
     <div class="page-wrap">
-      <!-- Top Row: Brand Lockup (Left) + Clock/Status Card (Right) -->
-      <header class="start-topbar">
-        <div class="brand-lockup">
-          <div class="brand-logo-wrap">
-            <img src="./assets/Faibilo-logo.png" alt="Faibilo" />
+      <!-- Top Centered Speed-Dial Category Pill + Top-Right Settings -->
+      <header class="sd-top-chrome">
+        <nav class="sd-nav-pill" aria-label="Start Page Navigation">
+          <div class="sd-cat-group" id="categoryTabs"></div>
+          <button type="button" class="sd-pill-icon-btn" id="addCategoryBtn" title="New category" aria-label="New category">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+          <span class="sd-pill-divider" aria-hidden="true"></span>
+          <div class="sd-tool-group">
+            <button type="button" class="sd-pill-icon-btn" id="pillToggleShortcuts" title="Toggle Shortcuts" aria-label="Toggle Shortcuts">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button type="button" class="sd-pill-icon-btn" id="pillToggleRecent" title="Toggle Recent History" aria-label="Toggle Recent History">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            </button>
+            <button type="button" class="sd-pill-icon-btn" id="pillToggleChecklist" title="Toggle Checklist" aria-label="Toggle Checklist">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </button>
+            <button type="button" class="sd-pill-icon-btn" id="pillToggleTimer" title="Toggle Focus Timer" aria-label="Toggle Focus Timer">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 3h6"/></svg>
+            </button>
           </div>
-          <span class="brand-title">Faibilo</span>
-        </div>
+        </nav>
 
-        <aside class="status-card" id="statusCard">
-          <div class="status-card-head">
-            <span class="status-greeting" id="statusGreeting">Today</span>
-            <button type="button" class="status-more-btn" id="statusCustomizeBtn" title="Customize New Tab" aria-label="Customize New Tab">···</button>
-          </div>
-          <div class="status-card-body">
-            <div class="status-icon-box" id="statusWeatherIcon">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4"/>
-                <path d="M12 2v2"/><path d="M12 20v2"/>
-                <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
-                <path d="M2 12h2"/><path d="M20 12h2"/>
-                <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-              </svg>
-            </div>
-            <div class="status-clock-wrap">
-              <div class="clock" id="heroClock">00:00</div>
-              <div class="date" id="heroDate">Today</div>
-            </div>
-          </div>
-        </aside>
+        <button type="button" class="sd-settings-btn" id="startSettingsBtn" title="Customize Start Page" aria-label="Customize Start Page">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
       </header>
 
       <main class="start-main">
-        <!-- Centered Pill Search Bar -->
+        <!-- Centered Dark Pill Search Bar -->
         <form id="searchForm" class="search-form">
           <div class="search-shell">
             <span class="search-engine-badge" id="searchEngineBadge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
                 <path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-.9 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z" fill="#4285F4"/>
                 <path d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.9v2.6C4.6 19.7 8 22 12 22z" fill="#34A853"/>
                 <path d="M6.2 13.7c-.2-.6-.3-1.1-.3-1.7s.1-1.1.3-1.7V7.7H2.9C2.3 9 2 10.5 2 12s.3 3 .9 4.3l3.3-2.6z" fill="#FBBC05"/>
                 <path d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8 2 4.6 4.3 2.9 7.7l3.3 2.6C7 7.8 9.3 6 12 6z" fill="#EA4335"/>
               </svg>
             </span>
-            <input id="searchInput" autofocus autocomplete="off" spellcheck="false" placeholder="Search with Google or enter address" />
+            <input id="searchInput" autofocus autocomplete="off" spellcheck="false" placeholder="Search Google" />
             <button type="submit" class="search-go-btn" aria-label="Search">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-              </svg>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
           </div>
-          <div id="startSuggestions" class="start-suggestions" style="display:none"></div>
+          <div id="startSuggestions" class="start-suggestions"></div>
         </form>
 
         <div id="privateInfoCard" class="private-card hidden">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>Private mode — history won't be saved on this device.</span>
         </div>
 
-        <!-- Shortcuts Row -->
-        <section class="links-section" id="linksSection">
-          <div class="shortcuts-row-wrap">
-            <div class="links-grid" id="quickLinks"></div>
-            <button type="button" class="add-shortcut-fab" id="addShortcutBtn" title="Add shortcut" aria-label="Add shortcut">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 5v14"/><path d="M5 12h14"/>
-              </svg>
-            </button>
-          </div>
-
-          <!-- Inline Add Shortcut Panel -->
-          <div class="add-panel hidden" id="addPanel">
-            <input id="addName" class="add-input" type="text" placeholder="Shortcut name (optional)" autocomplete="off" />
-            <input id="addUrl" class="add-input" type="url" placeholder="https://example.com" autocomplete="off" />
-            <button type="button" class="add-confirm" id="addConfirm">Add</button>
-            <button type="button" class="add-cancel" id="addCancel">Cancel</button>
-          </div>
-        </section>
-
-        <!-- Widgets Section -->
-        <section class="widgets-section" id="widgetsSection">
-          <div class="section-header">
-            <div class="section-title-group">
-              <h2>Widgets</h2>
-              <button type="button" class="collapse-chevron-btn" id="widgetsCollapseBtn" title="Collapse widgets" aria-label="Collapse widgets">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m6 9 6 6 6-6"/>
-                </svg>
-              </button>
+        <!-- Centered Dashboard Widgets (Weather & Currency side-by-side) -->
+        <section class="dashboard-grid" id="dashboardGrid">
+          <!-- Weather Card -->
+          <article class="dash-card" id="weatherCard">
+            <div class="dash-card-head">
+              <span class="dash-card-title">Weather</span>
+              <button type="button" class="dash-card-menu-btn" id="weatherMenuBtn" title="Change location" aria-label="Change location">···</button>
             </div>
-            <button type="button" class="section-more-btn" id="editToggle" title="Edit shortcuts" aria-label="Edit shortcuts">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
-              </svg>
-            </button>
-          </div>
 
-          <div class="widgets-grid" id="widgetsGrid">
-            <!-- World Clocks Widget -->
-            <article class="widget-card clocks-widget">
-              <div class="world-clocks-grid" id="worldClocksGrid"></div>
-            </article>
+            <div class="weather-city-editor hidden" id="weatherCityEditor">
+              <input type="text" id="weatherCityInput" placeholder="Enter city (e.g. Hyderabad)" maxlength="60" />
+              <button type="button" id="weatherCitySave">Set</button>
+            </div>
 
-            <!-- Focus / Break Timer Widget -->
-            <article class="widget-card timer-widget">
+            <div class="weather-body" id="weatherMainPane">
+              <div class="weather-main">
+                <div class="weather-city" id="weatherCity">Hyderabad</div>
+                <div class="weather-date" id="weatherDate">Today</div>
+                <div class="weather-temp-row">
+                  <span class="weather-glyph" id="weatherGlyph" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                  </span>
+                  <span class="weather-temp" id="weatherTemp">24°C</span>
+                </div>
+              </div>
+              <div class="weather-metrics">
+                <div class="weather-metric">
+                  <span>🌡</span><span>Feels like</span><strong id="weatherFeels">24°C</strong>
+                </div>
+                <div class="weather-metric">
+                  <span>💧</span><span>Rain</span><strong id="weatherRain">0.0 mm</strong>
+                </div>
+                <div class="weather-metric">
+                  <span>🌬</span><span>Wind</span><strong id="weatherWind">10.1 km/h</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="weather-clocks-pane hidden" id="weatherClocksPane"></div>
+
+            <div class="dash-card-foot">
+              <span id="weatherSource">Forecast from Open-Meteo</span>
+              <div class="pager-dots">
+                <button type="button" class="pager-dot active" data-weather-page="0" aria-label="Current weather"></button>
+                <button type="button" class="pager-dot" data-weather-page="1" aria-label="World clocks"></button>
+              </div>
+              <span id="weatherUpdated">Updated now</span>
+            </div>
+          </article>
+
+          <!-- Currency Card -->
+          <article class="dash-card" id="currencyCard">
+            <div class="dash-card-head">
+              <span class="dash-card-title">Currency</span>
+              <button type="button" class="dash-card-menu-btn" id="currencyRefreshBtn" title="Refresh rates" aria-label="Refresh rates">↻</button>
+            </div>
+
+            <div class="currency-tabs">
+              <button type="button" class="currency-tab active" data-cur-tab="convert">Convert</button>
+              <button type="button" class="currency-tab" data-cur-tab="currencies">Currencies</button>
+              <button type="button" class="currency-tab" data-cur-tab="chart">Chart</button>
+            </div>
+
+            <div class="currency-convert-grid" id="currencyConvertPane">
+              <div class="currency-col">
+                <input type="number" step="any" min="0" class="currency-input" id="curAmountFrom" value="1" />
+                <input type="number" step="any" min="0" class="currency-input" id="curAmountTo" value="91.99" />
+              </div>
+              <button type="button" class="currency-swap-btn" id="curSwapBtn" title="Swap currencies" aria-label="Swap currencies">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+              </button>
+              <div class="currency-col">
+                <select class="currency-select" id="curFromSelect"></select>
+                <select class="currency-select" id="curToSelect"></select>
+              </div>
+            </div>
+
+            <div class="currency-rates-list hidden" id="currencyListPane"></div>
+            <div class="currency-chart-wrap hidden" id="currencyChartPane">
+              <svg id="currencySparkSvg" viewBox="0 0 260 66" width="100%" height="66"></svg>
+              <div class="currency-chart-meta">
+                <span id="curChartLabel">USD → INR (7d trend)</span>
+                <strong id="curChartRate">91.99</strong>
+              </div>
+            </div>
+
+            <div class="dash-card-foot">
+              <span id="currencySource">Rates · Open ER-API</span>
+              <span id="currencyUpdated">Ready</span>
+            </div>
+          </article>
+
+          <!-- Optional Focus Timer Card -->
+          <article class="dash-card hidden" id="timerCard">
+            <div class="dash-card-head">
+              <span class="dash-card-title">Focus Timer</span>
+              <div class="timer-modes">
+                <button type="button" class="timer-mode-pill active" id="modeFocusBtn" data-mode="focus">Focus</button>
+                <button type="button" class="timer-mode-pill" id="modeBreakBtn" data-mode="break">Break</button>
+              </div>
+            </div>
+            <div class="timer-row">
               <button type="button" class="timer-play-btn" id="timerPlayBtn" title="Start timer" aria-label="Start timer">
-                <svg id="timerPlayIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-                  <polygon points="8 5 19 12 8 19 8 5"/>
-                </svg>
+                <svg id="timerPlayIcon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="8 5 19 12 8 19 8 5"/></svg>
               </button>
-              <div class="timer-controls-col">
-                <div class="timer-readout-row">
-                  <button type="button" class="timer-step-btn" id="timerMinusBtn" title="Decrease 5 minutes" aria-label="Decrease 5 minutes">−</button>
-                  <span class="timer-display" id="timerDisplay">25:00</span>
-                  <button type="button" class="timer-step-btn" id="timerPlusBtn" title="Increase 5 minutes" aria-label="Increase 5 minutes">+</button>
-                </div>
-                <div class="timer-mode-pills">
-                  <button type="button" class="timer-mode-pill active" id="modeFocusBtn" data-mode="focus">Focus</button>
-                  <button type="button" class="timer-mode-pill" id="modeBreakBtn" data-mode="break">Break</button>
-                </div>
+              <div class="timer-readout">
+                <button type="button" class="timer-step-btn" id="timerMinusBtn">−</button>
+                <span id="timerDisplay">25:00</span>
+                <button type="button" class="timer-step-btn" id="timerPlusBtn">+</button>
               </div>
-            </article>
+            </div>
+            <div class="dash-card-foot">
+              <span>Pomodoro session</span>
+              <span>±5 min</span>
+            </div>
+          </article>
 
-            <!-- Checklist Widget -->
-            <article class="widget-card checklist-widget">
-              <div class="checklist-head">
-                <span class="checklist-title">Checklist</span>
-                <button type="button" class="checklist-add-pill" id="checklistAddBtn">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 5v14"/><path d="M5 12h14"/>
-                  </svg>
-                  <span>Add an item</span>
-                </button>
-              </div>
-              <div class="checklist-input-row hidden" id="checklistInputRow">
-                <input type="text" id="checklistInput" placeholder="New task..." maxlength="80" autocomplete="off" />
-                <button type="button" id="checklistSaveBtn">Add</button>
-              </div>
-              <ul class="checklist-items" id="checklistItems"></ul>
-              <div class="checklist-watermark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m3 8 4 4 8-8" stroke="#f97316"/>
-                  <rect x="7" y="9" width="14" height="12" rx="2" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)"/>
-                  <path d="M11 13h6M11 17h6" stroke="rgba(255,255,255,0.32)"/>
-                </svg>
-              </div>
-            </article>
-          </div>
+          <!-- Optional Checklist Card -->
+          <article class="dash-card hidden" id="checklistCard">
+            <div class="dash-card-head">
+              <span class="dash-card-title">Checklist</span>
+              <button type="button" class="dash-card-menu-btn" id="checklistAddToggle" title="Add task">+</button>
+            </div>
+            <div class="weather-city-editor hidden" id="checklistInputRow">
+              <input type="text" id="checklistInput" placeholder="New task..." maxlength="80" />
+              <button type="button" id="checklistSaveBtn">Add</button>
+            </div>
+            <ul class="checklist-items" id="checklistItems"></ul>
+            <div class="dash-card-foot">
+              <span id="checklistCount">0 tasks</span>
+              <span>Saved locally</span>
+            </div>
+          </article>
         </section>
 
-        <!-- Recent / Continue Browsing Grid -->
-        <section class="recent-section" id="recentSection">
-          <div class="section-header">
-            <div class="section-title-group">
-              <h2>Continue Browsing</h2>
-            </div>
-          </div>
+        <!-- Speed Dial Shortcuts Grid (shown on category tabs or when enabled on Home) -->
+        <section class="links-section hidden" id="linksSection">
+          <div class="links-grid" id="quickLinks"></div>
+        </section>
+
+        <!-- Optional Recent History Cards -->
+        <section class="recent-section hidden" id="recentSection">
           <div class="recent-grid" id="recentGrid"></div>
         </section>
       </main>
     </div>
 
-    <!-- Bottom-right Customize New Tab FAB & Popover -->
-    <div class="customize-popover hidden" id="customizePopover">
-      <div class="customize-popover-title">Customize New Tab</div>
-      <label class="customize-toggle">
-        <span>Edit shortcuts</span>
-        <input type="checkbox" id="prefEditMode" />
-      </label>
-      <label class="customize-toggle">
-        <span>Clock &amp; date card</span>
-        <input type="checkbox" id="prefShowClock" checked />
-      </label>
-      <label class="customize-toggle">
-        <span>Widgets (Clocks, Focus, Checklist)</span>
-        <input type="checkbox" id="prefShowWidgets" checked />
-      </label>
-      <label class="customize-toggle">
-        <span>Continue browsing cards</span>
-        <input type="checkbox" id="prefShowRecent" checked />
-      </label>
+    <!-- Bottom Floating Action Dock (+ Shortcut | + Widget) -->
+    <div class="sd-bottom-dock">
+      <button type="button" class="sd-dock-btn" id="dockAddShortcutBtn">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <span>Shortcut</span>
+      </button>
+      <span class="sd-dock-sep" aria-hidden="true"></span>
+      <button type="button" class="sd-dock-btn" id="dockAddWidgetBtn">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        <span>Widget</span>
+      </button>
     </div>
 
-    <button type="button" class="customize-fab" id="customizeFab" title="Customize New Tab" aria-label="Customize New Tab">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 20h9"/>
-        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-      </svg>
-    </button>
+    <!-- Add Shortcut Popover -->
+    <div class="sd-popover sd-popover-bottom hidden" id="addShortcutPopover">
+      <div class="sd-popover-title">Add Shortcut</div>
+      <input id="addName" class="sd-field-input" type="text" placeholder="Name (optional)" autocomplete="off" />
+      <input id="addUrl" class="sd-field-input" type="url" placeholder="https://example.com" autocomplete="off" />
+      <div class="sd-popover-actions">
+        <button type="button" class="sd-btn-ghost" id="addCancel">Cancel</button>
+        <button type="button" class="sd-btn-primary" id="addConfirm">Add</button>
+      </div>
+    </div>
+
+    <!-- Add Category Popover -->
+    <div class="sd-popover sd-popover-topright hidden" id="addCategoryPopover">
+      <div class="sd-popover-title">New Speed Dial Category</div>
+      <input id="newCatInput" class="sd-field-input" type="text" placeholder="e.g. Work, Media" maxlength="24" autocomplete="off" />
+      <div class="sd-popover-actions">
+        <button type="button" class="sd-btn-ghost" id="newCatCancel">Cancel</button>
+        <button type="button" class="sd-btn-primary" id="newCatConfirm">Create</button>
+      </div>
+    </div>
+
+    <!-- Widget Picker Popover -->
+    <div class="sd-popover sd-popover-bottom hidden" id="widgetPickerPopover">
+      <div class="sd-popover-title">Widgets on Start Page</div>
+      <label class="sd-toggle-row"><span>Weather &amp; World Clocks</span><input type="checkbox" id="prefShowWeather" checked /></label>
+      <label class="sd-toggle-row"><span>Currency Converter</span><input type="checkbox" id="prefShowCurrency" checked /></label>
+      <label class="sd-toggle-row"><span>Focus Timer</span><input type="checkbox" id="prefShowTimer" /></label>
+      <label class="sd-toggle-row"><span>Checklist</span><input type="checkbox" id="prefShowChecklist" /></label>
+      <label class="sd-toggle-row"><span>Shortcuts on Home</span><input type="checkbox" id="prefShowHomeShortcuts" /></label>
+      <label class="sd-toggle-row"><span>Recent History</span><input type="checkbox" id="prefShowRecent" /></label>
+    </div>
+
+    <!-- Top-Right Start Settings Popover -->
+    <div class="sd-popover sd-popover-topright hidden" id="customizePopover">
+      <div class="sd-popover-title">Start Page Layout</div>
+      <label class="sd-toggle-row"><span>Scenic Landscape Backdrop</span><input type="checkbox" id="prefWallpaper" checked /></label>
+      <label class="sd-toggle-row"><span>Search Bar</span><input type="checkbox" id="prefShowSearch" checked /></label>
+      <label class="sd-toggle-row"><span>Edit Shortcuts Mode</span><input type="checkbox" id="prefEditMode" /></label>
+      <label class="sd-toggle-row"><span>Shortcuts on Home</span><input type="checkbox" id="prefShowHomeShortcutsTop" /></label>
+    </div>
 
     <script>
       const SEARCH_URLS = {
-        google:     'https://www.google.com/search?q=',
+        google: 'https://www.google.com/search?q=',
         duckduckgo: 'https://duckduckgo.com/?q=',
-        bing:       'https://www.bing.com/search?q='
+        bing: 'https://www.bing.com/search?q='
       };
       const SEARCH_LABELS = {
-        google:     'Google',
+        google: 'Google',
         duckduckgo: 'DuckDuckGo',
-        bing:       'Bing'
+        bing: 'Bing'
       };
       const THEMES = {
-        indigo:   { bg:'#121329', panel:'#21223d', text:'#f1f2fb', muted:'#9da1c6', accent:'#b69eff', line:'rgba(206,210,255,0.11)' },
-        forest:   { bg:'#0f1412', panel:'#151d19', text:'#f4f7f1', muted:'#9faf9f', accent:'#6ee7b7', line:'rgba(214,236,224,0.13)' },
-        midnight: { bg:'#070b16', panel:'#0e1424', text:'#f2f6ff', muted:'#93a0bc', accent:'#7aa7ff', line:'rgba(147,160,188,0.18)' },
-        carbon:   { bg:'#0c0d0f', panel:'#15171a', text:'#f5f7fa', muted:'#9aa0a8', accent:'#dadde2', line:'rgba(255,255,255,0.1)' },
-        sunrise:  { bg:'#140f0c', panel:'#1d1712', text:'#fff8ee', muted:'#c7aa93', accent:'#ffb15d', line:'rgba(255,241,230,0.14)' }
+        indigo:   { bg:'#1c1840', panel:'rgba(48, 38, 102, 0.66)', text:'#f3f2ff', muted:'#c4c4f4', accent:'#b69eff', line:'rgba(196,182,255,0.18)', skyTop:'#4c369c', skyMid:'#b876dc', skyLow:'#eeb3ea', r1:'#9454b8', r2:'#643a94', r3:'#39226b', tFar:'#271654', tNear:'#120938' },
+        forest:   { bg:'#10261e', panel:'rgba(20, 56, 42, 0.66)', text:'#f3faf5', muted:'#a8d4bc', accent:'#6ee7b7', line:'rgba(164,244,206,0.18)', skyTop:'#124a3e', skyMid:'#3f9c7e', skyLow:'#a6ead0', r1:'#2f7d67', r2:'#1e594a', r3:'#123d33', tFar:'#0c2c25', tNear:'#061a16' },
+        midnight: { bg:'#0e1c3b', panel:'rgba(20, 42, 88, 0.66)', text:'#f2f6ff', muted:'#a4bee8', accent:'#7aa7ff', line:'rgba(168,204,255,0.18)', skyTop:'#163274', skyMid:'#4174ca', skyLow:'#9ac4ff', r1:'#315aa8', r2:'#1f3f82', r3:'#12285c', tFar:'#0b1c46', tNear:'#050f2c' },
+        carbon:   { bg:'#14161a', panel:'rgba(36, 40, 48, 0.68)', text:'#f5f7fa', muted:'#b6bcc8', accent:'#dce0e8', line:'rgba(235,240,248,0.15)', skyTop:'#272b36', skyMid:'#586173', skyLow:'#9aa5b8', r1:'#464d5c', r2:'#303642', r3:'#1e222b', tFar:'#151820', tNear:'#0a0c12' },
+        sunrise:  { bg:'#2a1710', panel:'rgba(72, 38, 24, 0.66)', text:'#fff8ee', muted:'#e6bfa2', accent:'#ffbe78', line:'rgba(255,206,158,0.18)', skyTop:'#6e2d39', skyMid:'#d86c54', skyLow:'#ffba7a', r1:'#aa4d46', r2:'#763134', r3:'#4d1d22', tFar:'#361217', tNear:'#1d080c' },
+        glass:    { bg:'#102126', panel:'rgba(22, 46, 52, 0.62)', text:'#f3f7f5', muted:'#b8d4cc', accent:'#8be2bf', line:'rgba(186,244,224,0.16)', skyTop:'#144b57', skyMid:'#3ea4a8', skyLow:'#a6ede3', r1:'#2d7f88', r2:'#1c5a66', r3:'#123e4a', tFar:'#0c2c38', tNear:'#061a24' }
       };
 
       let activeSearchEngine = 'google';
       let editMode = false;
-
       let currentLinks = [
-        { id:'google',   name:'Google',   url:'https://www.google.com' },
-        { id:'youtube',  name:'YouTube',  url:'https://www.youtube.com' },
-        { id:'github',   name:'GitHub',   url:'https://github.com' },
-        { id:'spotify',  name:'Spotify',  url:'https://open.spotify.com' },
+        { id:'google', name:'Google', url:'https://www.google.com' },
+        { id:'youtube', name:'YouTube', url:'https://www.youtube.com' },
+        { id:'github', name:'GitHub', url:'https://github.com' },
+        { id:'spotify', name:'Spotify', url:'https://open.spotify.com' },
         { id:'whatsapp', name:'WhatsApp', url:'https://web.whatsapp.com' },
-        { id:'gmail',    name:'Gmail',    url:'https://mail.google.com' },
-        { id:'reddit',   name:'Reddit',   url:'https://www.reddit.com' },
-        { id:'notion',   name:'Notion',   url:'https://www.notion.so' }
+        { id:'gmail', name:'Gmail', url:'https://mail.google.com' },
+        { id:'reddit', name:'Reddit', url:'https://www.reddit.com' },
+        { id:'notion', name:'Notion', url:'https://www.notion.so' }
       ];
 
+      const DEFAULT_CATEGORIES = {
+        shopping: [
+          { id:'shop-amz', name:'Amazon', url:'https://www.amazon.in' },
+          { id:'shop-flp', name:'Flipkart', url:'https://www.flipkart.com' },
+          { id:'shop-eb', name:'eBay', url:'https://www.ebay.com' }
+        ],
+        travel: [
+          { id:'trv-fl', name:'Google Flights', url:'https://www.google.com/travel/flights' },
+          { id:'trv-bk', name:'Booking.com', url:'https://www.booking.com' },
+          { id:'trv-map', name:'Google Maps', url:'https://maps.google.com' }
+        ]
+      };
+
+      const SD_KEY = 'faibilo.startDashboard.v1';
+      let sdState = {
+        activeCategory: 'home',
+        categories: [
+          { id: 'home', label: 'Home' },
+          { id: 'shopping', label: 'Shopping' },
+          { id: 'travel', label: 'Travel' }
+        ],
+        categoryLinks: { ...DEFAULT_CATEGORIES },
+        widgets: {
+          weather: true,
+          currency: true,
+          timer: false,
+          checklist: false,
+          homeShortcuts: false,
+          recent: false
+        },
+        wallpaper: true,
+        showSearch: true,
+        weatherCity: 'Hyderabad',
+        weatherPage: 0,
+        currencyFrom: 'USD',
+        currencyTo: 'INR',
+        currencyTab: 'convert'
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(SD_KEY) || '{}');
+        if (saved && typeof saved === 'object') {
+          sdState = {
+            ...sdState,
+            ...saved,
+            widgets: { ...sdState.widgets, ...(saved.widgets || {}) },
+            categoryLinks: { ...DEFAULT_CATEGORIES, ...(saved.categoryLinks || {}) }
+          };
+          if (!Array.isArray(saved.categories) || !saved.categories.length) {
+            sdState.categories = [
+              { id: 'home', label: 'Home' },
+              { id: 'shopping', label: 'Shopping' },
+              { id: 'travel', label: 'Travel' }
+            ];
+          }
+        }
+      } catch {}
+
+      function saveSdState() {
+        try { localStorage.setItem(SD_KEY, JSON.stringify(sdState)); } catch {}
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
       function parseThemeColor(v) {
-        const r = String(v||'').trim();
+        const r = String(v || '').trim();
         if (/^#[0-9a-f]{6}$/i.test(r)) return r.toLowerCase();
         if (/^[0-9a-f]{6}$/i.test(r)) return `#${r.toLowerCase()}`;
         return '';
+      }
+
+      function hostnameFromUrl(url) {
+        try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; }
+      }
+
+      function faviconForUrl(url) {
+        try { return `${new URL(url).origin}/favicon.ico`; } catch { return './assets/Faibilo-logo.png'; }
+      }
+
+      function normalizeInput(value) {
+        const input = String(value || '').trim();
+        if (!input) return 'https://www.google.com';
+        if (/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) return input;
+        if (/^(localhost|(\d{1,3}\.){3}\d{1,3})(:\d+)?(\/.*)?$/i.test(input)) return `http://${input}`;
+        if (/^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/i.test(input)) return `https://${input}`;
+        return `${SEARCH_URLS[activeSearchEngine] || SEARCH_URLS.google}${encodeURIComponent(input)}`;
       }
 
       function updateSearchPlaceholder() {
         const input = document.getElementById('searchInput');
         if (!input) return;
         if (document.body.classList.contains('incognito')) {
-          input.placeholder = 'Search privately…';
+          input.placeholder = 'Search privately';
           return;
         }
         const label = SEARCH_LABELS[activeSearchEngine] || 'Google';
-        input.placeholder = `Search with ${label} or enter address`;
+        input.placeholder = `Search ${label}`;
       }
 
-      function updateClock() {
-        const now = new Date();
-        const hr = now.getHours();
-        const greeting = hr < 12 ? 'Good Morning' : hr < 17 ? 'Good Afternoon' : 'Good Evening';
-        const greetEl = document.getElementById('statusGreeting');
-        if (greetEl) greetEl.textContent = greeting;
-        document.getElementById('heroClock').textContent = now.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
-        document.getElementById('heroDate').textContent  = now.toLocaleDateString([], { weekday:'short', month:'short', day:'numeric' });
-      }
-
-      function updateWorldClocks() {
-        const grid = document.getElementById('worldClocksGrid');
-        if (!grid) return;
-        const now = new Date();
-        const zones = [
-          { code: 'LOC', label: 'Local', tz: undefined },
-          { code: 'LON', label: 'GMT', tz: 'Europe/London' },
-          { code: 'NYC', label: 'EST', tz: 'America/New_York' },
-          { code: 'TYO', label: 'JST', tz: 'Asia/Tokyo' }
-        ];
-        grid.innerHTML = '';
-        zones.forEach((z) => {
-          const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: z.tz });
-          const cell = document.createElement('div');
-          cell.className = 'world-clock-cell';
-          cell.innerHTML = `
-            <span class="wc-code">${z.code}</span>
-            <span class="wc-tz">${z.label}</span>
-            <strong class="wc-time">${timeStr}</strong>
-          `;
-          grid.appendChild(cell);
-        });
-      }
-
-      function hostnameFromUrl(url) {
-        try { return new URL(url).hostname.replace(/^www\./,''); } catch { return url; }
-      }
-      function faviconForUrl(url) {
-        try { return `${new URL(url).origin}/favicon.ico`; } catch { return './assets/Faibilo-logo.png'; }
+      function applyThemePalette(themeKeyInput, accentOverride = '') {
+        const themeKey = THEMES[themeKeyInput] ? themeKeyInput : 'glass';
+        const theme = THEMES[themeKey];
+        const accent = parseThemeColor(accentOverride);
+        const r = document.documentElement;
+        r.dataset.theme = themeKey;
+        r.style.setProperty('--bg', theme.bg);
+        r.style.setProperty('--panel', theme.panel);
+        r.style.setProperty('--text', theme.text);
+        r.style.setProperty('--muted', theme.muted);
+        r.style.setProperty('--accent', accent || theme.accent);
+        r.style.setProperty('--line', theme.line);
+        r.style.setProperty('--scenic-sky-top', theme.skyTop);
+        r.style.setProperty('--scenic-sky-mid', theme.skyMid);
+        r.style.setProperty('--scenic-sky-low', theme.skyLow);
+        r.style.setProperty('--scenic-ridge-1', theme.r1);
+        r.style.setProperty('--scenic-ridge-2', theme.r2);
+        r.style.setProperty('--scenic-ridge-3', theme.r3);
+        r.style.setProperty('--scenic-tree-far', theme.tFar);
+        r.style.setProperty('--scenic-tree-near', theme.tNear);
       }
 
       function applyAppearance() {
         const p = new URLSearchParams(location.search);
-        const theme     = THEMES[p.get('theme')] || THEMES.indigo;
-        const accent    = parseThemeColor(p.get('accent'));
-        const component = parseThemeColor(p.get('component'));
-        const border    = parseThemeColor(p.get('border'));
-        const r = document.documentElement;
-        r.style.setProperty('--bg',           theme.bg);
-        r.style.setProperty('--panel',        theme.panel);
-        r.style.setProperty('--text',         theme.text);
-        r.style.setProperty('--muted',        theme.muted);
-        r.style.setProperty('--accent',       accent    || theme.accent);
-        r.style.setProperty('--component-bg', component || theme.panel);
-        r.style.setProperty('--line',         border    || theme.line);
+        applyThemePalette(p.get('theme'), p.get('accent'));
         if (p.get('incognito') === 'true') {
           document.body.classList.add('incognito');
           document.getElementById('privateInfoCard').classList.remove('hidden');
@@ -313,51 +467,86 @@
         updateSearchPlaceholder();
       }
 
-      function normalizeInput(value) {
-        const input = value.trim();
-        if (!input) return 'https://www.google.com';
-        if (/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) return input;
-        if (/^(localhost|(\d{1,3}\.){3}\d{1,3})(:\d+)?(\/.*)?$/i.test(input)) return `http://${input}`;
-        if (/^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/i.test(input)) return `https://${input}`;
-        return `${SEARCH_URLS[activeSearchEngine]||SEARCH_URLS.google}${encodeURIComponent(input)}`;
+      function renderCategoryTabs() {
+        const host = document.getElementById('categoryTabs');
+        host.innerHTML = '';
+        sdState.categories.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `sd-cat-tab ${sdState.activeCategory === cat.id ? 'active' : ''}`;
+          btn.textContent = cat.label;
+          btn.addEventListener('click', () => {
+            sdState.activeCategory = cat.id;
+            saveSdState();
+            applyDashboardLayout();
+          });
+          host.appendChild(btn);
+        });
       }
 
-      const preconnectedOrigins = new Set();
-      function preconnectUrl(url) {
-        try {
-          const origin = new URL(url).origin;
-          if (preconnectedOrigins.has(origin)) return;
-          preconnectedOrigins.add(origin);
-          const link = document.createElement('link');
-          link.rel = 'preconnect';
-          link.href = origin;
-          document.head.appendChild(link);
-          const dns = document.createElement('link');
-          dns.rel = 'dns-prefetch';
-          dns.href = origin;
-          document.head.appendChild(dns);
-        } catch {}
+      function getActiveCategoryLinks() {
+        if (sdState.activeCategory === 'home') return currentLinks;
+        return Array.isArray(sdState.categoryLinks[sdState.activeCategory]) ? sdState.categoryLinks[sdState.activeCategory] : [];
       }
 
-      /* ── Render quick links row ── */
+      function setActiveCategoryLinks(nextLinks) {
+        if (sdState.activeCategory === 'home') {
+          currentLinks = nextLinks;
+          window.__pendingQuickLinksUpdate = currentLinks.map((l) => ({ id: l.id, name: l.name, url: l.url }));
+        } else {
+          sdState.categoryLinks[sdState.activeCategory] = nextLinks;
+          saveSdState();
+        }
+      }
+
+      function applyDashboardLayout() {
+        renderCategoryTabs();
+        document.body.classList.toggle('no-wallpaper', !sdState.wallpaper);
+        document.getElementById('searchForm').classList.toggle('hidden', !sdState.showSearch);
+
+        const isHome = sdState.activeCategory === 'home';
+        const showDashGrid = isHome && (sdState.widgets.weather || sdState.widgets.currency || sdState.widgets.timer || sdState.widgets.checklist);
+        document.getElementById('dashboardGrid').classList.toggle('hidden', !showDashGrid);
+        document.getElementById('weatherCard').classList.toggle('hidden', !sdState.widgets.weather);
+        document.getElementById('currencyCard').classList.toggle('hidden', !sdState.widgets.currency);
+        document.getElementById('timerCard').classList.toggle('hidden', !sdState.widgets.timer);
+        document.getElementById('checklistCard').classList.toggle('hidden', !sdState.widgets.checklist);
+
+        const showShortcuts = !isHome || sdState.widgets.homeShortcuts;
+        document.getElementById('linksSection').classList.toggle('hidden', !showShortcuts);
+        document.getElementById('recentSection').classList.toggle('hidden', !sdState.widgets.recent);
+
+        document.getElementById('pillToggleShortcuts').classList.toggle('active', showShortcuts);
+        document.getElementById('pillToggleRecent').classList.toggle('active', sdState.widgets.recent);
+        document.getElementById('pillToggleChecklist').classList.toggle('active', sdState.widgets.checklist);
+        document.getElementById('pillToggleTimer').classList.toggle('active', sdState.widgets.timer);
+
+        document.getElementById('prefShowWeather').checked = sdState.widgets.weather;
+        document.getElementById('prefShowCurrency').checked = sdState.widgets.currency;
+        document.getElementById('prefShowTimer').checked = sdState.widgets.timer;
+        document.getElementById('prefShowChecklist').checked = sdState.widgets.checklist;
+        document.getElementById('prefShowHomeShortcuts').checked = sdState.widgets.homeShortcuts;
+        document.getElementById('prefShowHomeShortcutsTop').checked = sdState.widgets.homeShortcuts;
+        document.getElementById('prefShowRecent').checked = sdState.widgets.recent;
+        document.getElementById('prefWallpaper').checked = sdState.wallpaper;
+        document.getElementById('prefShowSearch').checked = sdState.showSearch;
+        document.getElementById('prefEditMode').checked = editMode;
+
+        renderLinks();
+      }
+
+      /* ── Speed Dial Links ── */
       function renderLinks() {
         const grid = document.getElementById('quickLinks');
         grid.innerHTML = '';
-
-        currentLinks.forEach((link, index) => {
+        const list = getActiveCategoryLinks();
+        list.forEach((link) => {
           const wrap = document.createElement('div');
-          wrap.className = 'link-wrap' + (editMode ? ' edit-mode' : '');
-          wrap.dataset.id = link.id;
-
+          wrap.className = 'link-wrap';
           const a = document.createElement('a');
           a.className = 'link-item';
           a.href = editMode ? '#' : link.url;
-          a.tabIndex = editMode ? -1 : 0;
-          if (editMode) {
-            a.addEventListener('click', e => e.preventDefault());
-          } else {
-            a.addEventListener('mouseenter', () => preconnectUrl(link.url));
-          }
+          if (editMode) a.addEventListener('click', (e) => e.preventDefault());
 
           const tile = document.createElement('div');
           tile.className = 'link-tile';
@@ -375,106 +564,197 @@
           wrap.appendChild(a);
 
           if (editMode) {
-            const removeBtn = document.createElement('button');
-            removeBtn.type = 'button';
-            removeBtn.className = 'link-remove';
-            removeBtn.title = 'Remove';
-            removeBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="10" height="10"><path d="M18 6 6 18M6 6l12 12"/></svg>`;
-            removeBtn.addEventListener('click', () => removeLink(link.id));
-            wrap.appendChild(removeBtn);
-
-            if (index > 0) {
-              const moveLeft = document.createElement('button');
-              moveLeft.type = 'button';
-              moveLeft.className = 'link-move link-move-left';
-              moveLeft.title = 'Move left';
-              moveLeft.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="10" height="10"><path d="m15 18-6-6 6-6"/></svg>`;
-              moveLeft.addEventListener('click', () => moveLink(index, -1));
-              wrap.appendChild(moveLeft);
-            }
-            if (index < currentLinks.length - 1) {
-              const moveRight = document.createElement('button');
-              moveRight.type = 'button';
-              moveRight.className = 'link-move link-move-right';
-              moveRight.title = 'Move right';
-              moveRight.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="10" height="10"><path d="m9 18 6-6-6-6"/></svg>`;
-              moveRight.addEventListener('click', () => moveLink(index, 1));
-              wrap.appendChild(moveRight);
-            }
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'link-remove';
+            rm.textContent = '×';
+            rm.addEventListener('click', () => {
+              setActiveCategoryLinks(list.filter((item) => item.id !== link.id));
+              renderLinks();
+            });
+            wrap.appendChild(rm);
           }
-
           grid.appendChild(wrap);
         });
       }
 
-      function saveLinks() {
-        window.__pendingQuickLinksUpdate = currentLinks.map(l => ({ id: l.id, name: l.name, url: l.url }));
+      /* ── Weather Widget (Open-Meteo live + World Clocks page) ── */
+      function formatLongDate() {
+        const d = new Date();
+        const wd = d.toLocaleDateString('en-US', { weekday: 'long' });
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${wd}, ${dd}-${mm}`;
       }
 
-      function removeLink(id) {
-        currentLinks = currentLinks.filter(l => l.id !== id);
-        renderLinks();
-        saveLinks();
+      function renderWorldClocks() {
+        const pane = document.getElementById('weatherClocksPane');
+        const now = new Date();
+        const zones = [
+          { label: 'Local', tz: undefined },
+          { label: 'London', tz: 'Europe/London' },
+          { label: 'New York', tz: 'America/New_York' },
+          { label: 'Tokyo', tz: 'Asia/Tokyo' }
+        ];
+        pane.innerHTML = '';
+        zones.forEach((z) => {
+          const cell = document.createElement('div');
+          cell.className = 'wc-cell';
+          cell.innerHTML = `<span>${z.label}</span><strong>${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZone: z.tz })}</strong>`;
+          pane.appendChild(cell);
+        });
       }
 
-      function moveLink(index, dir) {
-        const newIndex = index + dir;
-        if (newIndex < 0 || newIndex >= currentLinks.length) return;
-        const copy = [...currentLinks];
-        [copy[index], copy[newIndex]] = [copy[newIndex], copy[index]];
-        currentLinks = copy;
-        renderLinks();
-        saveLinks();
+      function setWeatherPage(page) {
+        sdState.weatherPage = page;
+        saveSdState();
+        document.getElementById('weatherMainPane').classList.toggle('hidden', page !== 0);
+        document.getElementById('weatherClocksPane').classList.toggle('hidden', page !== 1);
+        document.querySelectorAll('.pager-dot').forEach((d) => {
+          d.classList.toggle('active', Number(d.dataset.weatherPage) === page);
+        });
       }
 
-      function addLink(name, url) {
-        if (!url) return;
-        const normalUrl = normalizeInput(url);
-        const id = `ql-${Date.now()}`;
-        const displayName = name.trim() || hostnameFromUrl(normalUrl);
-        currentLinks.push({ id, name: displayName, url: normalUrl });
-        renderLinks();
-        saveLinks();
+      function weatherIconSvg(code) {
+        if (code >= 61) return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 13v4"/><path d="M8 13v4"/><path d="M12 15v4"/><path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25"/></svg>';
+        if (code >= 1 && code <= 3) return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+        const hr = new Date().getHours();
+        return hr >= 18 || hr < 6
+          ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
       }
 
-      function setEditMode(next) {
-        editMode = Boolean(next);
-        const prefCheck = document.getElementById('prefEditMode');
-        if (prefCheck) prefCheck.checked = editMode;
-        document.getElementById('editToggle')?.classList.toggle('active', editMode);
-        renderLinks();
-      }
-
-      document.getElementById('editToggle')?.addEventListener('click', () => setEditMode(!editMode));
-
-      document.getElementById('addShortcutBtn')?.addEventListener('click', () => {
-        const panel = document.getElementById('addPanel');
-        panel.classList.toggle('hidden');
-        if (!panel.classList.contains('hidden')) {
-          document.getElementById('addName').focus();
+      async function loadWeather() {
+        const city = sdState.weatherCity || 'Hyderabad';
+        document.getElementById('weatherCity').textContent = city;
+        document.getElementById('weatherDate').textContent = formatLongDate();
+        try {
+          const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`);
+          const geo = await geoRes.json();
+          const place = geo?.results?.[0];
+          if (!place) throw new Error('City not found');
+          document.getElementById('weatherCity').textContent = place.name || city;
+          const wxRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m,weather_code`);
+          const wx = await wxRes.json();
+          const cur = wx?.current;
+          if (!cur) throw new Error('No forecast');
+          document.getElementById('weatherTemp').textContent = `${Math.round(cur.temperature_2m)}°C`;
+          document.getElementById('weatherFeels').textContent = `${Math.round(cur.apparent_temperature)}°C`;
+          document.getElementById('weatherRain').textContent = `${Number(cur.precipitation || 0).toFixed(1)} mm`;
+          document.getElementById('weatherWind').textContent = `${Number(cur.wind_speed_10m || 0).toFixed(1)} km/h`;
+          document.getElementById('weatherGlyph').innerHTML = weatherIconSvg(cur.weather_code || 0);
+          document.getElementById('weatherUpdated').textContent = `Updated at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        } catch {
+          document.getElementById('weatherUpdated').textContent = 'Offline forecast';
         }
-      });
+      }
 
-      document.getElementById('addCancel')?.addEventListener('click', () => {
-        document.getElementById('addPanel').classList.add('hidden');
-      });
+      /* ── Currency Widget (Live Open ER-API + fallback rates) ── */
+      const CURRENCY_NAMES = {
+        USD: 'USD US dollar',
+        INR: 'INR Indian rupee',
+        EUR: 'EUR Euro',
+        GBP: 'GBP British pound',
+        JPY: 'JPY Japanese yen',
+        AUD: 'AUD Australian dollar',
+        CAD: 'CAD Canadian dollar',
+        CHF: 'CHF Swiss franc',
+        SGD: 'SGD Singapore dollar'
+      };
+      let usdRates = { USD: 1, INR: 91.992, EUR: 0.92, GBP: 0.79, JPY: 153.2, AUD: 1.54, CAD: 1.42, CHF: 0.89, SGD: 1.34 };
 
-      document.getElementById('addConfirm').addEventListener('click', () => {
-        const name = document.getElementById('addName').value.trim();
-        const url  = document.getElementById('addUrl').value.trim();
-        if (!url) { document.getElementById('addUrl').focus(); return; }
-        addLink(name, url);
-        document.getElementById('addName').value = '';
-        document.getElementById('addUrl').value  = '';
-        document.getElementById('addPanel').classList.add('hidden');
-      });
+      function populateCurrencySelects() {
+        const fromSel = document.getElementById('curFromSelect');
+        const toSel = document.getElementById('curToSelect');
+        fromSel.innerHTML = '';
+        toSel.innerHTML = '';
+        Object.entries(CURRENCY_NAMES).forEach(([code, label]) => {
+          const o1 = new Option(label, code);
+          const o2 = new Option(label, code);
+          fromSel.add(o1);
+          toSel.add(o2);
+        });
+        fromSel.value = sdState.currencyFrom;
+        toSel.value = sdState.currencyTo;
+      }
 
-      document.getElementById('addUrl').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('addConfirm').click(); }
-        else if (e.key === 'Escape') { document.getElementById('addPanel').classList.add('hidden'); }
-      });
+      function getRate(from, to) {
+        const rFrom = usdRates[from] || 1;
+        const rTo = usdRates[to] || 1;
+        return rTo / rFrom;
+      }
 
-      /* ── Focus / Break Timer ── */
+      function recalcCurrency(direction = 'forward') {
+        const rate = getRate(sdState.currencyFrom, sdState.currencyTo);
+        const fromEl = document.getElementById('curAmountFrom');
+        const toEl = document.getElementById('curAmountTo');
+        if (direction === 'forward') {
+          const v = parseFloat(fromEl.value || '0') || 0;
+          toEl.value = (v * rate).toFixed(3).replace(/\.?0+$/, (m) => m);
+        } else {
+          const v = parseFloat(toEl.value || '0') || 0;
+          fromEl.value = rate ? (v / rate).toFixed(3).replace(/\.?0+$/, '') : '0';
+        }
+        renderCurrencyRatesList();
+        renderCurrencyChart();
+      }
+
+      function renderCurrencyRatesList() {
+        const list = document.getElementById('currencyListPane');
+        list.innerHTML = '';
+        Object.keys(CURRENCY_NAMES)
+          .filter((c) => c !== sdState.currencyFrom)
+          .slice(0, 6)
+          .forEach((code) => {
+            const chip = document.createElement('div');
+            chip.className = 'currency-rate-chip';
+            chip.innerHTML = `<span>1 ${sdState.currencyFrom} → ${code}</span><strong>${getRate(sdState.currencyFrom, code).toFixed(2)}</strong>`;
+            list.appendChild(chip);
+          });
+      }
+
+      function renderCurrencyChart() {
+        const svg = document.getElementById('currencySparkSvg');
+        const rate = getRate(sdState.currencyFrom, sdState.currencyTo);
+        const pts = [0.986, 0.991, 0.989, 0.995, 0.993, 0.998, 1.0].map((m, idx) => {
+          const x = 8 + idx * 40;
+          const y = 54 - (m - 0.98) * 1800;
+          return `${x},${Math.max(8, Math.min(58, y))}`;
+        });
+        svg.innerHTML = `<polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />`;
+        document.getElementById('curChartLabel').textContent = `${sdState.currencyFrom} → ${sdState.currencyTo} (7d trend)`;
+        document.getElementById('curChartRate').textContent = rate.toFixed(3);
+      }
+
+      function setCurrencyTab(tab) {
+        sdState.currencyTab = tab;
+        saveSdState();
+        document.getElementById('currencyConvertPane').classList.toggle('hidden', tab !== 'convert');
+        document.getElementById('currencyListPane').classList.toggle('hidden', tab !== 'currencies');
+        document.getElementById('currencyChartPane').classList.toggle('hidden', tab !== 'chart');
+        document.querySelectorAll('.currency-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.curTab === tab);
+        });
+      }
+
+      async function loadCurrencyRates() {
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/USD');
+          const data = await res.json();
+          if (data?.rates) {
+            Object.keys(CURRENCY_NAMES).forEach((c) => {
+              if (data.rates[c]) usdRates[c] = data.rates[c];
+            });
+            document.getElementById('currencyUpdated').textContent = 'Live';
+            recalcCurrency('forward');
+          }
+        } catch {
+          document.getElementById('currencyUpdated').textContent = 'Cached';
+          recalcCurrency('forward');
+        }
+      }
+
+      /* ── Focus Timer & Checklist ── */
       let timerMode = 'focus';
       let timerMinutes = { focus: 25, break: 5 };
       let timerSecondsLeft = 25 * 60;
@@ -487,12 +767,9 @@
         document.getElementById('timerDisplay').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         document.getElementById('modeFocusBtn').classList.toggle('active', timerMode === 'focus');
         document.getElementById('modeBreakBtn').classList.toggle('active', timerMode === 'break');
-        const iconEl = document.getElementById('timerPlayIcon');
-        if (iconEl) {
-          iconEl.innerHTML = timerRunning
-            ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
-            : '<polygon points="8 5 19 12 8 19 8 5"/>';
-        }
+        document.getElementById('timerPlayIcon').innerHTML = timerRunning
+          ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+          : '<polygon points="8 5 19 12 8 19 8 5"/>';
       }
 
       function stopTimer() {
@@ -501,11 +778,234 @@
         updateTimerUI();
       }
 
-      document.getElementById('timerPlayBtn')?.addEventListener('click', () => {
-        if (timerRunning) {
-          stopTimer();
-          return;
+      let checklist = [];
+      try { checklist = JSON.parse(localStorage.getItem('faibilo.startChecklist') || '[]'); } catch { checklist = []; }
+      function saveChecklist() { try { localStorage.setItem('faibilo.startChecklist', JSON.stringify(checklist)); } catch {} }
+      function renderChecklist() {
+        const list = document.getElementById('checklistItems');
+        list.innerHTML = '';
+        checklist.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className = `checklist-item ${item.done ? 'done' : ''}`;
+          li.innerHTML = `<label><input type="checkbox" ${item.done ? 'checked' : ''}/><span>${esc(item.text)}</span></label><button type="button" class="checklist-del-btn">×</button>`;
+          li.querySelector('input').addEventListener('change', (e) => {
+            checklist[idx].done = e.target.checked;
+            saveChecklist();
+            renderChecklist();
+          });
+          li.querySelector('.checklist-del-btn').addEventListener('click', () => {
+            checklist.splice(idx, 1);
+            saveChecklist();
+            renderChecklist();
+          });
+          list.appendChild(li);
+        });
+        document.getElementById('checklistCount').textContent = `${checklist.length} task${checklist.length === 1 ? '' : 's'}`;
+      }
+
+      /* ── Recent Cards ── */
+      let startHistory = [];
+      function renderRecentCards() {
+        const grid = document.getElementById('recentGrid');
+        const items = startHistory.slice(0, 4);
+        grid.innerHTML = '';
+        items.forEach((item) => {
+          const card = document.createElement('a');
+          card.className = 'recent-card';
+          card.href = item.url;
+          const host = hostnameFromUrl(item.url);
+          card.innerHTML = `<img src="${faviconForUrl(item.url)}" alt="" /><div class="recent-card-meta"><strong>${esc(item.title || host)}</strong><small>${esc(host)}</small></div>`;
+          card.querySelector('img').addEventListener('error', (e) => { e.target.src = './assets/Faibilo-logo.png'; });
+          grid.appendChild(card);
+        });
+      }
+
+      /* ── Popover & Event Wiring ── */
+      function closeAllPopovers(exceptId = '') {
+        ['addShortcutPopover', 'addCategoryPopover', 'widgetPickerPopover', 'customizePopover'].forEach((id) => {
+          if (id !== exceptId) document.getElementById(id).classList.add('hidden');
+        });
+      }
+
+      document.getElementById('dockAddShortcutBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllPopovers('addShortcutPopover');
+        const pop = document.getElementById('addShortcutPopover');
+        pop.classList.toggle('hidden');
+        if (!pop.classList.contains('hidden')) document.getElementById('addName').focus();
+      });
+
+      document.getElementById('dockAddWidgetBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllPopovers('widgetPickerPopover');
+        document.getElementById('widgetPickerPopover').classList.toggle('hidden');
+      });
+
+      document.getElementById('startSettingsBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllPopovers('customizePopover');
+        document.getElementById('customizePopover').classList.toggle('hidden');
+      });
+
+      document.getElementById('addCategoryBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllPopovers('addCategoryPopover');
+        const pop = document.getElementById('addCategoryPopover');
+        pop.classList.toggle('hidden');
+        if (!pop.classList.contains('hidden')) document.getElementById('newCatInput').focus();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.sd-popover') && !e.target.closest('.sd-dock-btn') && !e.target.closest('.sd-settings-btn') && !e.target.closest('#addCategoryBtn')) {
+          closeAllPopovers();
         }
+      });
+
+      document.getElementById('addCancel').addEventListener('click', () => document.getElementById('addShortcutPopover').classList.add('hidden'));
+      document.getElementById('addConfirm').addEventListener('click', () => {
+        const name = document.getElementById('addName').value.trim();
+        const url = document.getElementById('addUrl').value.trim();
+        if (!url) { document.getElementById('addUrl').focus(); return; }
+        const normalUrl = normalizeInput(url);
+        const next = [...getActiveCategoryLinks(), { id: `ql-${Date.now()}`, name: name || hostnameFromUrl(normalUrl), url: normalUrl }];
+        setActiveCategoryLinks(next);
+        if (sdState.activeCategory === 'home') {
+          sdState.widgets.homeShortcuts = true;
+          saveSdState();
+        }
+        document.getElementById('addName').value = '';
+        document.getElementById('addUrl').value = '';
+        document.getElementById('addShortcutPopover').classList.add('hidden');
+        applyDashboardLayout();
+      });
+
+      document.getElementById('newCatCancel').addEventListener('click', () => document.getElementById('addCategoryPopover').classList.add('hidden'));
+      document.getElementById('newCatConfirm').addEventListener('click', () => {
+        const label = document.getElementById('newCatInput').value.trim();
+        if (!label) return;
+        const id = `cat-${Date.now()}`;
+        sdState.categories.push({ id, label });
+        sdState.categoryLinks[id] = [];
+        sdState.activeCategory = id;
+        saveSdState();
+        document.getElementById('newCatInput').value = '';
+        document.getElementById('addCategoryPopover').classList.add('hidden');
+        applyDashboardLayout();
+      });
+
+      document.getElementById('pillToggleShortcuts').addEventListener('click', () => {
+        if (sdState.activeCategory !== 'home') {
+          sdState.activeCategory = 'home';
+          sdState.widgets.homeShortcuts = true;
+        } else {
+          sdState.widgets.homeShortcuts = !sdState.widgets.homeShortcuts;
+        }
+        saveSdState();
+        applyDashboardLayout();
+      });
+
+      document.getElementById('pillToggleRecent').addEventListener('click', () => {
+        sdState.widgets.recent = !sdState.widgets.recent;
+        saveSdState();
+        applyDashboardLayout();
+      });
+
+      document.getElementById('pillToggleChecklist').addEventListener('click', () => {
+        sdState.activeCategory = 'home';
+        sdState.widgets.checklist = !sdState.widgets.checklist;
+        saveSdState();
+        applyDashboardLayout();
+      });
+
+      document.getElementById('pillToggleTimer').addEventListener('click', () => {
+        sdState.activeCategory = 'home';
+        sdState.widgets.timer = !sdState.widgets.timer;
+        saveSdState();
+        applyDashboardLayout();
+      });
+
+      const bindWidgetCheck = (id, key) => {
+        document.getElementById(id)?.addEventListener('change', (e) => {
+          sdState.widgets[key] = e.target.checked;
+          saveSdState();
+          applyDashboardLayout();
+        });
+      };
+      bindWidgetCheck('prefShowWeather', 'weather');
+      bindWidgetCheck('prefShowCurrency', 'currency');
+      bindWidgetCheck('prefShowTimer', 'timer');
+      bindWidgetCheck('prefShowChecklist', 'checklist');
+      bindWidgetCheck('prefShowHomeShortcuts', 'homeShortcuts');
+      bindWidgetCheck('prefShowHomeShortcutsTop', 'homeShortcuts');
+      bindWidgetCheck('prefShowRecent', 'recent');
+
+      document.getElementById('prefWallpaper').addEventListener('change', (e) => {
+        sdState.wallpaper = e.target.checked;
+        saveSdState();
+        applyDashboardLayout();
+      });
+      document.getElementById('prefShowSearch').addEventListener('change', (e) => {
+        sdState.showSearch = e.target.checked;
+        saveSdState();
+        applyDashboardLayout();
+      });
+      document.getElementById('prefEditMode').addEventListener('change', (e) => {
+        editMode = e.target.checked;
+        renderLinks();
+      });
+
+      // Weather controls
+      document.getElementById('weatherMenuBtn').addEventListener('click', () => {
+        const ed = document.getElementById('weatherCityEditor');
+        ed.classList.toggle('hidden');
+        if (!ed.classList.contains('hidden')) {
+          document.getElementById('weatherCityInput').value = sdState.weatherCity;
+          document.getElementById('weatherCityInput').focus();
+        }
+      });
+      document.getElementById('weatherCitySave').addEventListener('click', () => {
+        const nextCity = document.getElementById('weatherCityInput').value.trim();
+        if (nextCity) {
+          sdState.weatherCity = nextCity;
+          saveSdState();
+          loadWeather();
+        }
+        document.getElementById('weatherCityEditor').classList.add('hidden');
+      });
+      document.querySelectorAll('.pager-dot').forEach((d) => {
+        d.addEventListener('click', () => setWeatherPage(Number(d.dataset.weatherPage)));
+      });
+
+      // Currency controls
+      document.querySelectorAll('.currency-tab').forEach((btn) => {
+        btn.addEventListener('click', () => setCurrencyTab(btn.dataset.curTab));
+      });
+      document.getElementById('curAmountFrom').addEventListener('input', () => recalcCurrency('forward'));
+      document.getElementById('curAmountTo').addEventListener('input', () => recalcCurrency('reverse'));
+      document.getElementById('curFromSelect').addEventListener('change', (e) => {
+        sdState.currencyFrom = e.target.value;
+        saveSdState();
+        recalcCurrency('forward');
+      });
+      document.getElementById('curToSelect').addEventListener('change', (e) => {
+        sdState.currencyTo = e.target.value;
+        saveSdState();
+        recalcCurrency('forward');
+      });
+      document.getElementById('curSwapBtn').addEventListener('click', () => {
+        const prev = sdState.currencyFrom;
+        sdState.currencyFrom = sdState.currencyTo;
+        sdState.currencyTo = prev;
+        document.getElementById('curFromSelect').value = sdState.currencyFrom;
+        document.getElementById('curToSelect').value = sdState.currencyTo;
+        saveSdState();
+        recalcCurrency('forward');
+      });
+      document.getElementById('currencyRefreshBtn').addEventListener('click', loadCurrencyRates);
+
+      // Focus timer controls
+      document.getElementById('timerPlayBtn').addEventListener('click', () => {
+        if (timerRunning) { stopTimer(); return; }
         timerRunning = true;
         updateTimerUI();
         timerInterval = setInterval(() => {
@@ -519,21 +1019,18 @@
           }
         }, 1000);
       });
-
-      document.getElementById('timerMinusBtn')?.addEventListener('click', () => {
+      document.getElementById('timerMinusBtn').addEventListener('click', () => {
         stopTimer();
         timerMinutes[timerMode] = Math.max(5, timerMinutes[timerMode] - 5);
         timerSecondsLeft = timerMinutes[timerMode] * 60;
         updateTimerUI();
       });
-
-      document.getElementById('timerPlusBtn')?.addEventListener('click', () => {
+      document.getElementById('timerPlusBtn').addEventListener('click', () => {
         stopTimer();
         timerMinutes[timerMode] = Math.min(90, timerMinutes[timerMode] + 5);
         timerSecondsLeft = timerMinutes[timerMode] * 60;
         updateTimerUI();
       });
-
       document.querySelectorAll('.timer-mode-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
           stopTimer();
@@ -543,217 +1040,67 @@
         });
       });
 
-      /* ── Checklist Widget ── */
-      let checklist = [];
-      try { checklist = JSON.parse(localStorage.getItem('faibilo.startChecklist') || '[]'); } catch { checklist = []; }
-
-      function saveChecklist() {
-        try { localStorage.setItem('faibilo.startChecklist', JSON.stringify(checklist)); } catch {}
-      }
-
-      function renderChecklist() {
-        const list = document.getElementById('checklistItems');
-        if (!list) return;
-        list.innerHTML = '';
-        checklist.forEach((item, idx) => {
-          const li = document.createElement('li');
-          li.className = `checklist-item ${item.done ? 'done' : ''}`;
-          li.innerHTML = `
-            <label class="checklist-item-label">
-              <input type="checkbox" ${item.done ? 'checked' : ''} />
-              <span>${esc(item.text)}</span>
-            </label>
-            <button type="button" class="checklist-del-btn" title="Remove">×</button>
-          `;
-          li.querySelector('input').addEventListener('change', (e) => {
-            checklist[idx].done = e.target.checked;
-            saveChecklist();
-            renderChecklist();
-          });
-          li.querySelector('.checklist-del-btn').addEventListener('click', () => {
-            checklist.splice(idx, 1);
-            saveChecklist();
-            renderChecklist();
-          });
-          list.appendChild(li);
-        });
-      }
-
-      document.getElementById('checklistAddBtn')?.addEventListener('click', () => {
+      // Checklist controls
+      document.getElementById('checklistAddToggle').addEventListener('click', () => {
         const row = document.getElementById('checklistInputRow');
         row.classList.toggle('hidden');
         if (!row.classList.contains('hidden')) document.getElementById('checklistInput').focus();
       });
-
-      function addChecklistItem() {
-        const input = document.getElementById('checklistInput');
-        const text = input.value.trim();
+      const saveTask = () => {
+        const inp = document.getElementById('checklistInput');
+        const text = inp.value.trim();
         if (!text) return;
         checklist.unshift({ text, done: false });
-        checklist = checklist.slice(0, 12);
         saveChecklist();
-        input.value = '';
+        inp.value = '';
         document.getElementById('checklistInputRow').classList.add('hidden');
         renderChecklist();
-      }
-
-      document.getElementById('checklistSaveBtn')?.addEventListener('click', addChecklistItem);
-      document.getElementById('checklistInput')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); addChecklistItem(); }
-        else if (e.key === 'Escape') { document.getElementById('checklistInputRow').classList.add('hidden'); }
-      });
-
-      /* ── Continue Browsing Cards ── */
-      const STARTER_CARDS = [
-        { title: 'Explore GitHub Trending Repositories', url: 'https://github.com/explore', tag: 'Developer' },
-        { title: 'Wikipedia — The Free Encyclopedia', url: 'https://www.wikipedia.org', tag: 'Knowledge' },
-        { title: 'YouTube — Videos & Music', url: 'https://www.youtube.com', tag: 'Media' },
-        { title: 'MDN Web Docs — Web Standards', url: 'https://developer.mozilla.org', tag: 'Docs' }
-      ];
-
-      function renderRecentCards() {
-        const grid = document.getElementById('recentGrid');
-        if (!grid) return;
-        const items = startHistory.length ? startHistory.slice(0, 4) : STARTER_CARDS;
-        grid.innerHTML = '';
-        items.forEach((item, idx) => {
-          const card = document.createElement('a');
-          card.className = `recent-card recent-card-${idx % 4}`;
-          card.href = item.url;
-          const host = hostnameFromUrl(item.url);
-          const title = item.title || host;
-          card.innerHTML = `
-            <div class="recent-card-art">
-              <img src="${faviconForUrl(item.url)}" alt="" />
-              <span class="recent-card-host">${esc(host)}</span>
-            </div>
-            <div class="recent-card-meta">
-              <strong>${esc(title)}</strong>
-              <small>${esc(item.tag || host)}</small>
-            </div>
-          `;
-          const img = card.querySelector('img');
-          img.addEventListener('error', () => { img.src = './assets/Faibilo-logo.png'; });
-          card.addEventListener('mouseenter', () => preconnectUrl(item.url));
-          grid.appendChild(card);
-        });
-      }
-
-      /* ── Widgets Collapse & Customize Prefs ── */
-      let startPrefs = { showClock: true, showWidgets: true, showRecent: true, widgetsCollapsed: false };
-      try { startPrefs = { ...startPrefs, ...JSON.parse(localStorage.getItem('faibilo.startPrefs') || '{}') }; } catch {}
-
-      function applyStartPrefs() {
-        document.getElementById('statusCard')?.classList.toggle('hidden', !startPrefs.showClock);
-        document.getElementById('widgetsSection')?.classList.toggle('hidden', !startPrefs.showWidgets);
-        document.getElementById('recentSection')?.classList.toggle('hidden', !startPrefs.showRecent);
-        document.getElementById('widgetsGrid')?.classList.toggle('collapsed', Boolean(startPrefs.widgetsCollapsed));
-        document.getElementById('widgetsCollapseBtn')?.classList.toggle('collapsed', Boolean(startPrefs.widgetsCollapsed));
-        document.getElementById('prefShowClock').checked = startPrefs.showClock;
-        document.getElementById('prefShowWidgets').checked = startPrefs.showWidgets;
-        document.getElementById('prefShowRecent').checked = startPrefs.showRecent;
-        try { localStorage.setItem('faibilo.startPrefs', JSON.stringify(startPrefs)); } catch {}
-      }
-
-      document.getElementById('widgetsCollapseBtn')?.addEventListener('click', () => {
-        startPrefs.widgetsCollapsed = !startPrefs.widgetsCollapsed;
-        applyStartPrefs();
-      });
-
-      const customizePopover = document.getElementById('customizePopover');
-      function toggleCustomize(e) {
-        e.stopPropagation();
-        customizePopover.classList.toggle('hidden');
-      }
-      document.getElementById('customizeFab')?.addEventListener('click', toggleCustomize);
-      document.getElementById('statusCustomizeBtn')?.addEventListener('click', toggleCustomize);
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('#customizePopover') && !e.target.closest('#customizeFab') && !e.target.closest('#statusCustomizeBtn')) {
-          customizePopover.classList.add('hidden');
-        }
-      });
-
-      document.getElementById('prefEditMode')?.addEventListener('change', (e) => setEditMode(e.target.checked));
-      document.getElementById('prefShowClock')?.addEventListener('change', (e) => { startPrefs.showClock = e.target.checked; applyStartPrefs(); });
-      document.getElementById('prefShowWidgets')?.addEventListener('change', (e) => { startPrefs.showWidgets = e.target.checked; applyStartPrefs(); });
-      document.getElementById('prefShowRecent')?.addEventListener('change', (e) => { startPrefs.showRecent = e.target.checked; applyStartPrefs(); });
-
-      /* ── Predictive Hover Preconnect ── */
-      document.getElementById('quickLinks').addEventListener('mouseover', (e) => {
-        const a = e.target.closest ? e.target.closest('a.link-item') : null;
-        if (!a || !a.href || a.href.startsWith('javascript:') || a.href.includes('#')) return;
-        preconnectUrl(a.href);
-      }, { passive: true });
-
-      /* ── Data from renderer ── */
-      window.__faibiloStartApply = function(data) {
-        if (!data || typeof data !== 'object') return;
-        activeSearchEngine = data.searchEngine || 'google';
-        updateSearchPlaceholder();
-
-        if (Array.isArray(data.quickLinks) && data.quickLinks.length > 0) {
-          currentLinks = data.quickLinks;
-        }
-
-        startHistory = (Array.isArray(data.history) ? data.history : []).filter(h => h?.url);
-        renderLinks();
-        renderRecentCards();
       };
-
-      /* ── Search form ── */
-      document.querySelector('#searchForm').addEventListener('submit', e => {
-        e.preventDefault();
-        closeSuggestions();
-        location.href = normalizeInput(document.querySelector('#searchInput').value);
+      document.getElementById('checklistSaveBtn').addEventListener('click', saveTask);
+      document.getElementById('checklistInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); saveTask(); }
       });
 
-      /* ── Search suggestions ── */
-      let startHistory = [];
+      /* ── Search Suggestions & Renderer Bridge ── */
+      const suggestionsEl = document.getElementById('startSuggestions');
+      const searchInput = document.getElementById('searchInput');
       let startSuggestIndex = -1;
       let startSuggestItems = [];
       let startDebounce = null;
-      const suggestionsEl = document.getElementById('startSuggestions');
-      const searchInput   = document.querySelector('#searchInput');
-
       document.body.appendChild(suggestionsEl);
-      suggestionsEl.style.display = '';
 
       function positionSuggestions() {
         const r = document.querySelector('.search-shell').getBoundingClientRect();
-        suggestionsEl.style.top   = `${r.bottom + 8}px`;
-        suggestionsEl.style.left  = `${r.left}px`;
+        suggestionsEl.style.top = `${r.bottom + 8}px`;
+        suggestionsEl.style.left = `${r.left}px`;
         suggestionsEl.style.width = `${r.width}px`;
       }
 
       function buildSuggestions(query) {
-        const q = (query||'').trim().toLowerCase();
+        const q = (query || '').trim().toLowerCase();
         const out = [];
         if (!q) {
-          const r = startHistory.slice(0,5);
-          if (r.length) { out.push({type:'label',text:'Recent'}); r.forEach(h => out.push({type:'history',title:h.title,url:h.url})); }
+          const r = startHistory.slice(0, 5);
+          if (r.length) {
+            out.push({ type: 'label', text: 'Recent' });
+            r.forEach((h) => out.push({ type: 'history', title: h.title, url: h.url }));
+          }
           return out;
         }
-        const hm = startHistory.filter(h => h.url?.toLowerCase().includes(q)||h.title?.toLowerCase().includes(q)).slice(0,5);
-        if (hm.length) { out.push({type:'label',text:'History'}); hm.forEach(h => out.push({type:'history',title:h.title,url:h.url,query:query.trim()})); }
-        const isUrl = /^[a-z][a-z0-9+.-]*:\/\//i.test(q)||/^[\w-]+(\.[\w-]+)+/i.test(q);
+        const hm = startHistory.filter((h) => h.url?.toLowerCase().includes(q) || h.title?.toLowerCase().includes(q)).slice(0, 5);
+        if (hm.length) {
+          out.push({ type: 'label', text: 'History' });
+          hm.forEach((h) => out.push({ type: 'history', title: h.title, url: h.url, query: query.trim() }));
+        }
+        const isUrl = /^[a-z][a-z0-9+.-]*:\/\//i.test(q) || /^[\w-]+(\.[\w-]+)+/i.test(q);
         if (!isUrl) {
-          if (!out.length) out.push({type:'label',text:'Search'});
-          out.push({type:'search',title:query.trim(),query:query.trim()});
-          let n=0;
-          for (const s of ['how to','what is','best','vs','tutorial']) {
-            if (n>=2) break;
-            if (!q.includes(s)) { out.push({type:'search',title:`${query.trim()} ${s}`,query:`${query.trim()} ${s}`}); n++; }
+          if (!out.length) out.push({ type: 'label', text: 'Search' });
+          out.push({ type: 'search', title: query.trim(), query: query.trim() });
+          for (const s of ['how to', 'what is']) {
+            if (!q.includes(s)) out.push({ type: 'search', title: `${query.trim()} ${s}`, query: `${query.trim()} ${s}` });
           }
         }
         return out;
-      }
-
-      function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-      function hi(text, query) {
-        if (!query) return esc(text);
-        const i = text.toLowerCase().indexOf(query.toLowerCase());
-        if (i<0) return esc(text);
-        return `${esc(text.slice(0,i))}<mark>${esc(text.slice(i,i+query.length))}</mark>${esc(text.slice(i+query.length))}`;
       }
 
       function renderSuggestions(items) {
@@ -762,7 +1109,7 @@
         startSuggestIndex = -1;
         if (!items.length) return;
         positionSuggestions();
-        items.forEach(item => {
+        items.forEach((item) => {
           if (item.type === 'label') {
             const d = document.createElement('div');
             d.className = 'start-sugg-label';
@@ -773,17 +1120,14 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'start-sugg-item';
-          const ico = item.type==='history'
-            ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
-            : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>`;
-          const t = item.type==='search' ? item.title : (item.title||item.url);
+          const title = item.type === 'search' ? item.title : (item.title || item.url);
           const sub = item.url ? `<span class="start-sugg-url">${esc(item.url)}</span>` : '';
-          btn.innerHTML = `<span class="start-sugg-icon">${ico}</span><span class="start-sugg-text"><span class="start-sugg-title">${hi(t,item.query||'')}</span>${sub}</span>`;
-          btn.addEventListener('mousedown', e => {
+          btn.innerHTML = `<span class="start-sugg-text"><span class="start-sugg-title">${esc(title)}</span>${sub}</span>`;
+          btn.addEventListener('mousedown', (e) => {
             e.preventDefault();
-            closeSuggestions();
-            location.href = item.type==='search'
-              ? `${SEARCH_URLS[activeSearchEngine]||SEARCH_URLS.google}${encodeURIComponent(item.query)}`
+            suggestionsEl.innerHTML = '';
+            location.href = item.type === 'search'
+              ? `${SEARCH_URLS[activeSearchEngine] || SEARCH_URLS.google}${encodeURIComponent(item.query)}`
               : item.url;
           });
           suggestionsEl.appendChild(btn);
@@ -791,38 +1135,67 @@
         });
       }
 
-      function updateSuggestions() {
+      searchInput.addEventListener('focus', () => {
         clearTimeout(startDebounce);
         startDebounce = setTimeout(() => renderSuggestions(buildSuggestions(searchInput.value)), 60);
-      }
-      function closeSuggestions() {
-        suggestionsEl.innerHTML = '';
-        startSuggestItems = [];
-        startSuggestIndex = -1;
-      }
-
-      searchInput.addEventListener('focus', updateSuggestions);
-      searchInput.addEventListener('input', updateSuggestions);
-      searchInput.addEventListener('blur', () => setTimeout(closeSuggestions, 160));
-      window.addEventListener('scroll', () => { if (suggestionsEl.children.length) positionSuggestions(); }, { passive:true });
-      searchInput.addEventListener('keydown', e => {
+      });
+      searchInput.addEventListener('input', () => {
+        clearTimeout(startDebounce);
+        startDebounce = setTimeout(() => renderSuggestions(buildSuggestions(searchInput.value)), 60);
+      });
+      searchInput.addEventListener('blur', () => setTimeout(() => { suggestionsEl.innerHTML = ''; }, 160));
+      searchInput.addEventListener('keydown', (e) => {
         const c = startSuggestItems.length;
         if (!c) return;
-        if (e.key==='ArrowDown') { e.preventDefault(); startSuggestIndex=(startSuggestIndex+1)%c; startSuggestItems.forEach((el,i)=>el.classList.toggle('active',i===startSuggestIndex)); }
-        else if (e.key==='ArrowUp') { e.preventDefault(); startSuggestIndex=(startSuggestIndex-1+c)%c; startSuggestItems.forEach((el,i)=>el.classList.toggle('active',i===startSuggestIndex)); }
-        else if (e.key==='Escape') closeSuggestions();
-        else if ((e.key==='Tab'||e.key==='Enter') && startSuggestIndex>=0) { e.preventDefault(); startSuggestItems[startSuggestIndex]?.dispatchEvent(new MouseEvent('mousedown',{bubbles:true})); }
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          startSuggestIndex = (startSuggestIndex + 1) % c;
+          startSuggestItems.forEach((el, i) => el.classList.toggle('active', i === startSuggestIndex));
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          startSuggestIndex = (startSuggestIndex - 1 + c) % c;
+          startSuggestItems.forEach((el, i) => el.classList.toggle('active', i === startSuggestIndex));
+        } else if (e.key === 'Escape') {
+          suggestionsEl.innerHTML = '';
+        } else if ((e.key === 'Tab' || e.key === 'Enter') && startSuggestIndex >= 0) {
+          e.preventDefault();
+          startSuggestItems[startSuggestIndex]?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        }
       });
 
+      document.getElementById('searchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        suggestionsEl.innerHTML = '';
+        location.href = normalizeInput(searchInput.value);
+      });
+
+      window.__faibiloStartApply = function(data) {
+        if (!data || typeof data !== 'object') return;
+        if (data.themePreset) {
+          applyThemePalette(data.themePreset, data.accentColor || '');
+        }
+        activeSearchEngine = data.searchEngine || 'google';
+        updateSearchPlaceholder();
+        if (Array.isArray(data.quickLinks) && data.quickLinks.length > 0) {
+          currentLinks = data.quickLinks;
+        }
+        startHistory = (Array.isArray(data.history) ? data.history : []).filter((h) => h?.url);
+        renderLinks();
+        renderRecentCards();
+      };
+
       applyAppearance();
-      applyStartPrefs();
-      updateClock();
-      updateWorldClocks();
-      setInterval(() => { updateClock(); updateWorldClocks(); }, 15000);
+      populateCurrencySelects();
+      setCurrencyTab(sdState.currencyTab || 'convert');
+      setWeatherPage(sdState.weatherPage || 0);
+      renderWorldClocks();
+      setInterval(renderWorldClocks, 15000);
       updateTimerUI();
       renderChecklist();
-      renderLinks();
       renderRecentCards();
+      applyDashboardLayout();
+      loadWeather();
+      loadCurrencyRates();
     </script>
   </body>
 </html>

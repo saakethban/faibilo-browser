@@ -19,10 +19,7 @@
               <button class="icon-button" id="reload" title="Reload" aria-label="Reload" data-icon="rotate-cw"></button>
               <button class="icon-button" id="home" title="Home" aria-label="Home" data-icon="home"></button>
             </div>
-            <div class="brand">
-              <span class="brand-mark"><img src="./assets/Faibilo-logo.png" alt=""></span>
-              <span class="brand-name">Faibilo</span>
-            </div>
+            <div class="brand"></div>
           </div>
 
           <div class="topbar-center">
@@ -79,12 +76,6 @@
           </div>
 
           <div class="side-panel" id="sidePanel">
-            <div class="side-panel-header">
-              <div class="side-panel-badge" title="Faibilo Quick Apps">
-                <span class="side-panel-dot"></span>
-                <span class="side-panel-label">APPS</span>
-              </div>
-            </div>
             <div class="apps-dock">
               <div id="favoritesList" class="favorite-apps"></div>
               <button class="favorite-launch add-app-tile" id="addFavoriteButton" title="Add app to sidebar" aria-label="Add app to sidebar">
@@ -160,6 +151,23 @@
                   <span class="icon-slot" data-icon="compass"></span>
                   <span>Browser Guide</span>
                 </button>
+              </div>
+            </div>
+          </div>
+          <div class="error-page-view hidden" id="errorPageView" role="region" aria-live="polite" aria-label="Page load error">
+            <div class="error-page-card">
+              <div class="error-page-icon" id="errorPageIcon" data-icon="alert-circle"></div>
+              <h1 class="error-page-title" id="errorPageTitle">This page isn’t available</h1>
+              <p class="error-page-desc" id="errorPageDesc">Faibilo couldn’t finish loading this page.</p>
+              <ul class="error-page-tips" id="errorPageTips"></ul>
+              <div class="error-page-meta">
+                <code class="error-page-code" id="errorPageCode">ERR_FAILED</code>
+                <span class="error-page-url" id="errorPageUrl"></span>
+              </div>
+              <div class="error-page-actions">
+                <button type="button" class="primary-button" id="errorRetryBtn">Try again</button>
+                <button type="button" class="secondary-button hidden" id="errorBackBtn">Go back</button>
+                <button type="button" class="secondary-button" id="errorHomeBtn">New Tab</button>
               </div>
             </div>
           </div>
@@ -374,6 +382,11 @@
                       <strong>Sunrise</strong>
                       <small>Warm</small>
                     </button>
+                    <button type="button" class="theme-card-option" data-theme-choice="glass">
+                      <span class="theme-mini-preview theme-mini-glass"><i class="mini-bar"></i><i class="mini-rail"></i><i class="mini-dot"></i></span>
+                      <strong>Glass</strong>
+                      <small>Apple Frost</small>
+                    </button>
                   </div>
                   <div class="setting-row">
                     <div class="setting-row-copy">
@@ -386,12 +399,13 @@
                       <option value="carbon">Carbon</option>
                       <option value="forest">Forest</option>
                       <option value="sunrise">Sunrise</option>
+                      <option value="glass">Glass (Apple Frost)</option>
                     </select>
                   </div>
-                  <label class="toggle-row">
+                  <label class="toggle-row hidden" id="ambientVideoGlowRow">
                     <div>
-                      <span>Ambient video glow</span>
-                      <small>Subtle ambient backlight synced with active video playback.</small>
+                      <span>Ambient light glow</span>
+                      <small>Ambient lighting is disabled.</small>
                     </div>
                     <input id="ambientVideoGlow" type="checkbox" />
                   </label>

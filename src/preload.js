@@ -56,6 +56,7 @@ contextBridge.exposeInMainWorld('faibilo', {
   onDownloadUpdated: (callback) => ipcRenderer.on('download-updated', (_event, item) => callback(item)),
   onDownloadDone: (callback) => ipcRenderer.on('download-done', (_event, item) => callback(item)),
   onFullscreen: (callback) => ipcRenderer.on('window:fullscreen', (_event, isFullscreen) => callback(isFullscreen)),
+  onMaximizedChange: (callback) => ipcRenderer.on('window:maximized-change', (_event, isMaximized) => callback(isMaximized)),
   onBackgroundMode: (callback) => ipcRenderer.on('app:background-mode', (_event, inBackground) => callback(inBackground)),
 
   // Widget Search integration

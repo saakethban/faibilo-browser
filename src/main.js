@@ -83,10 +83,10 @@ let appSettings = {
   fastMode: true,
   launchAtStartup: false,
   desktopMediaDisk: true,
-  themePreset: 'indigo',
-  accentColor: '#b69eff',
-  componentBgColor: '#1c1d3b',
-  borderColor: '#2f3258'
+  themePreset: 'glass',
+  accentColor: '#8be2bf',
+  componentBgColor: '#161e26',
+  borderColor: '#2d3b38'
 };
 
 let sitePermissions = [];
@@ -209,7 +209,7 @@ function isDefaultBrowser() {
         const lower = cmdStdout.toLowerCase();
         if (lower.includes('faibilo.exe')) return true;
         if (process.defaultApp && lower.includes('programing\\browser')) return true;
-      } catch {}
+      } catch { }
 
       return false;
     } catch {
@@ -251,7 +251,7 @@ function setAsDefaultBrowser() {
   if (process.platform === 'win32') {
     try {
       shell.openExternal('ms-settings:defaultapps');
-    } catch {}
+    } catch { }
   }
 
   return { success, isDefault: isDefaultBrowser() };
@@ -407,6 +407,7 @@ function createSplashWindow() {
     alwaysOnTop: true,
     skipTaskbar: true,
     show: false,
+    roundedCorners: true,
     backgroundColor: '#00000000',
     icon: path.join(__dirname, 'assets', 'Faibilo-logo.png'),
     webPreferences: {
@@ -532,7 +533,7 @@ async function launchWithSplash(initialUrl = '') {
   const browserWindow = createWindow(launchTarget, { show: true });
 
   if (appSettings.desktopMediaDisk) {
-    try { showMediaWidget(); } catch {}
+    try { showMediaWidget(); } catch { }
   }
 
   // Non-blocking background update check & silent background download on app launch
@@ -935,7 +936,7 @@ function styleCreatedPopupWindow(popupWin, sourceContents) {
   popupWin.setMenuBarVisibility(false);
   try {
     popupWin.setIcon(path.join(__dirname, 'assets', 'Faibilo-logo.png'));
-  } catch {}
+  } catch { }
   popupWin.setTitle(isIncognito ? 'Faibilo (Private)' : 'Faibilo');
 
   popupWin.on('page-title-updated', (event, title) => {
@@ -1084,7 +1085,16 @@ function installKeyboardShortcuts(browserWindow) {
       browserWindow.webContents.toggleDevTools();
     } else if (input?.key === 'F11') {
       event.preventDefault();
-      browserWindow.setFullScreen(!browserWindow.isFullScreen());
+      if (browserWindow.isFullScreen()) {
+        browserWindow.setFullScreen(false);
+        return;
+      }
+      if (process.platform === 'win32' && isGlassModeForWindow(browserWindow)) {
+        const isCurrentlyMax = Boolean(glassMaxState.get(browserWindow)?.active || browserWindow.isMaximized());
+        setGlassMaximized(browserWindow, !isCurrentlyMax);
+      } else {
+        browserWindow.setFullScreen(true);
+      }
     } else if (input?.key === 'Escape' && browserWindow.isFullScreen()) {
       event.preventDefault();
       browserWindow.setFullScreen(false);
@@ -1161,11 +1171,13 @@ function createTray() {
   tray.setToolTip('Faibilo');
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Show Faibilo', click: () => {
-        const browserWindow = findReusableBrowserWindow();
-        if (browserWindow) showBrowserWindow(browserWindow);
-        else createWindow();
-      }},
+      {
+        label: 'Show Faibilo', click: () => {
+          const browserWindow = findReusableBrowserWindow();
+          if (browserWindow) showBrowserWindow(browserWindow);
+          else createWindow();
+        }
+      },
       {
         label: 'Quit Faibilo',
         click: () => {
@@ -1312,7 +1324,7 @@ function handleExternalAppRedirection(senderContents, targetUrl, preferredOrigin
           origin = new URL(url).origin;
         }
       }
-    } catch {}
+    } catch { }
   }
 
   const permKey = `open-app:${scheme}`;
@@ -1544,31 +1556,175 @@ async function clearIncognitoSession() {
   }
 }
 
-function createWindow(initialUrl = '', options = {}) {
-  const titleBarColor = options.isIncognito ? '#130f1a' : '#1c1d3b';
-  const titleBarSymbolColor = options.isIncognito ? '#f5f3ff' : '#f1f2fb';
+const GLASS_MAX_INSET = -1;
 
-  const browserWindow = new BrowserWindow({
-    width: 1360,
-    height: 860,
+function getThemeBgColor(preset, isIncognito = false) {
+  if (isIncognito) return '#09060c';
+  const map = {
+    indigo: '#121329',
+    midnight: '#0b1020',
+    carbon: '#101112',
+    forest: '#0f1412',
+    sunrise: '#17110d',
+    glass: '#10151c'
+  };
+  return map[preset] || map.glass;
+}
+
+const glassMaxState = new WeakMap();
+
+function isGlassModeForWindow() {
+  return process.platform === 'win32' || process.platform === 'darwin';
+}
+
+function getGlassMaxBounds(wa) {
+  const width = Math.max(920, wa.width - GLASS_MAX_INSET * 2);
+  const height = Math.max(620, wa.height - GLASS_MAX_INSET * 2);
+  return {
+    x: wa.x + Math.round((wa.width - width) / 2),
+    y: wa.y + Math.round((wa.height - height) / 2),
+    width,
+    height
+  };
+}
+
+function setGlassMaximized(browserWindow, expand) {
+  if (!browserWindow || browserWindow.isDestroyed()) return false;
+  const current = glassMaxState.get(browserWindow) || { active: false, prevBounds: null };
+  if (expand) {
+    const prevBounds = current.active
+      ? current.prevBounds
+      : (browserWindow.isMaximized() ? browserWindow.getNormalBounds() : browserWindow.getBounds());
+    if (browserWindow.isMaximized()) browserWindow.unmaximize();
+    const display = screen.getDisplayMatching(prevBounds);
+    const wa = display.workArea;
+    glassMaxState.set(browserWindow, { active: true, prevBounds });
+    // Scale cleanly to max monitor workArea minus 4px inset so Windows 11 preserves Acrylic blur without OS WS_MAXIMIZE or fullscreen occlusion.
+    browserWindow.setBounds(getGlassMaxBounds(wa));
+    browserWindow.setMovable(false);
+    browserWindow.setResizable(false);
+    applyWindowMaterial(browserWindow);
+    browserWindow.webContents.send('window:maximized-change', true);
+    return true;
+  }
+
+  const fallbackDisplay = screen.getDisplayMatching(browserWindow.getBounds()).workArea;
+  const restoreBounds = current.prevBounds || {
+    x: fallbackDisplay.x + Math.max(0, Math.round((fallbackDisplay.width - 1360) / 2)),
+    y: fallbackDisplay.y + Math.max(0, Math.round((fallbackDisplay.height - 820) / 2)),
+    width: Math.min(1360, fallbackDisplay.width - 32),
+    height: Math.min(820, fallbackDisplay.height - 24)
+  };
+  glassMaxState.set(browserWindow, { active: false, prevBounds: null });
+  if (browserWindow.isMaximized()) browserWindow.unmaximize();
+  browserWindow.setResizable(true);
+  browserWindow.setMovable(true);
+  browserWindow.setBounds(restoreBounds);
+  applyWindowMaterial(browserWindow);
+  browserWindow.webContents.send('window:maximized-change', false);
+  return false;
+}
+
+function applyWindowMaterial(browserWindow, isIncognito) {
+  if (!browserWindow || browserWindow.isDestroyed()) return;
+  try {
+    if (process.platform === 'win32') {
+      if (browserWindow.isMaximized()) {
+        setGlassMaximized(browserWindow, true);
+        return;
+      }
+      browserWindow.setBackgroundColor('#00000000');
+      browserWindow.setBackgroundMaterial?.('acrylic');
+    } else if (process.platform === 'darwin') {
+      browserWindow.setVibrancy?.('under-window');
+      browserWindow.setBackgroundColor('#00000000');
+    }
+  } catch { }
+}
+
+function createWindow(initialUrl = '', options = {}) {
+  const isGlass = isGlassModeForWindow();
+  const initialWa = screen.getPrimaryDisplay().workArea;
+
+  const windowOptions = {
+    width: Math.min(1360, Math.max(960, initialWa.width - 40)),
+    height: Math.min(820, Math.max(640, initialWa.height - 32)),
     minWidth: 920,
     minHeight: 620,
     title: options.isIncognito ? 'Faibilo (Private)' : 'Faibilo',
+    maximizable: process.platform !== 'win32',
+    roundedCorners: true,
     icon: path.join(__dirname, 'assets', 'Faibilo-logo.png'),
-    backgroundColor: options.isIncognito ? '#09060c' : '#121329',
+    backgroundColor: isGlass ? '#00000000' : getThemeBgColor(appSettings.themePreset, Boolean(options.isIncognito)),
     show: options.show ?? true,
     titleBarStyle: 'hidden',
-    titleBarOverlay: {
-      color: titleBarColor,
-      symbolColor: titleBarSymbolColor,
-      height: 42
-    },
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       backgroundThrottling: false,
       webviewTag: true
+    }
+  };
+  if (process.platform === 'win32') {
+    windowOptions.backgroundMaterial = 'acrylic';
+  } else if (process.platform === 'darwin') {
+    windowOptions.vibrancy = 'under-window';
+  }
+
+  const browserWindow = new BrowserWindow(windowOptions);
+  applyWindowMaterial(browserWindow, Boolean(options.isIncognito));
+
+  const refreshMaterial = () => {
+    if (browserWindow.isDestroyed()) return;
+    applyWindowMaterial(browserWindow, Boolean(options.isIncognito));
+    setTimeout(() => {
+      if (!browserWindow.isDestroyed()) {
+        applyWindowMaterial(browserWindow, Boolean(options.isIncognito));
+      }
+    }, 60);
+  };
+
+  browserWindow.on('maximize', () => {
+    if (browserWindow.isDestroyed()) return;
+    if (process.platform === 'win32' && isGlassModeForWindow(browserWindow, options.isIncognito)) {
+      setImmediate(() => {
+        if (!browserWindow.isDestroyed()) setGlassMaximized(browserWindow, true);
+      });
+      return;
+    }
+    browserWindow.webContents.send('window:maximized-change', true);
+    refreshMaterial();
+  });
+  browserWindow.on('unmaximize', () => {
+    if (browserWindow.isDestroyed()) return;
+    const isGlassMax = Boolean(glassMaxState.get(browserWindow)?.active);
+    if (!isGlassMax) {
+      browserWindow.webContents.send('window:maximized-change', false);
+    }
+    refreshMaterial();
+  });
+  browserWindow.on('resized', () => {
+    if (browserWindow.isDestroyed()) return;
+    const state = glassMaxState.get(browserWindow);
+    if (!state?.active) return;
+    const b = browserWindow.getBounds();
+    const expected = getGlassMaxBounds(screen.getDisplayMatching(b).workArea);
+    if (Math.abs(b.width - expected.width) > 6 || Math.abs(b.height - expected.height) > 6) {
+      glassMaxState.set(browserWindow, { active: false, prevBounds: null });
+      browserWindow.webContents.send('window:maximized-change', false);
+    }
+  });
+  browserWindow.on('restore', refreshMaterial);
+  browserWindow.on('show', refreshMaterial);
+  browserWindow.on('focus', () => {
+    applyWindowMaterial(browserWindow, Boolean(options.isIncognito));
+  });
+  browserWindow.webContents.on('did-finish-load', () => {
+    if (!browserWindow.isDestroyed()) {
+      const isMax = Boolean(browserWindow.isMaximized() || glassMaxState.get(browserWindow)?.active);
+      browserWindow.webContents.send('window:maximized-change', isMax);
+      refreshMaterial();
     }
   });
 
@@ -1628,7 +1784,7 @@ function createWindow(initialUrl = '', options = {}) {
     for (const [requestId, request] of pendingScreenShares) {
       if (request.windowId !== browserWindow.id) continue;
       clearTimeout(request.timeout);
-      try { request.callback({}); } catch {}
+      try { request.callback({}); } catch { }
       pendingScreenShares.delete(requestId);
     }
 
@@ -1641,10 +1797,18 @@ function createWindow(initialUrl = '', options = {}) {
 
   // Handle Fullscreen events to notify renderer
   browserWindow.on('enter-full-screen', () => {
+    browserWindow.setMovable(false);
+    browserWindow.setResizable(false);
     browserWindow.webContents.send('window:fullscreen', true);
+    refreshMaterial();
   });
   browserWindow.on('leave-full-screen', () => {
+    if (!glassMaxState.get(browserWindow)?.active) {
+      browserWindow.setMovable(true);
+      browserWindow.setResizable(true);
+    }
     browserWindow.webContents.send('window:fullscreen', false);
+    refreshMaterial();
   });
 
   const query = initialUrl ? { url: initialUrl } : {};
@@ -1763,7 +1927,7 @@ function configureFastSession(browserSession) {
       cachedCleanUa = cleanUa;
       browserSession.setUserAgent(cleanUa);
     }
-  } catch {}
+  } catch { }
 
   browserSession.webRequest.onBeforeRequest((details, callback) => {
     if (!details.url || !details.url.startsWith('http')) {
@@ -1832,7 +1996,7 @@ function configureFastSession(browserSession) {
     try {
       const host = typeof webContents?.getHostWebContents === 'function' ? webContents.getHostWebContents() : webContents;
       parent = BrowserWindow.fromWebContents(host);
-    } catch {}
+    } catch { }
     const isIncognito = isIncognitoWindow(parent) || (webContents?.session === session.fromPartition('incognito'));
     const saved = findPermission(requestingOrigin, permission, isIncognito);
     if (!saved) return false;
@@ -1958,7 +2122,7 @@ function configureFastSession(browserSession) {
       } catch (e) {
         console.warn('Error during screen share callback response:', e);
       }
-      try { callback({}); } catch {}
+      try { callback({}); } catch { }
     };
 
     const timeout = setTimeout(() => {
@@ -2039,7 +2203,7 @@ app.whenReady().then(async () => {
   loadSettings();
   loadPermissions();
   createTray();
-  initializeDiscordRichPresence().catch(() => {});
+  initializeDiscordRichPresence().catch(() => { });
 
   if (process.platform === 'darwin') {
     app.setAboutPanelOptions({
@@ -2220,6 +2384,10 @@ ipcMain.handle('window:minimize', (event) => windowFromEvent(event)?.minimize())
 ipcMain.handle('window:maximize', (event) => {
   const browserWindow = windowFromEvent(event);
   if (!browserWindow) return false;
+  if (process.platform === 'win32' && isGlassModeForWindow(browserWindow)) {
+    const isCurrentlyMax = Boolean(glassMaxState.get(browserWindow)?.active || browserWindow.isMaximized());
+    return setGlassMaximized(browserWindow, !isCurrentlyMax);
+  }
   if (browserWindow.isMaximized()) browserWindow.unmaximize();
   else browserWindow.maximize();
   return browserWindow.isMaximized();
@@ -2231,7 +2399,17 @@ ipcMain.handle('window:close', (event) => {
 });
 ipcMain.handle('window:toggle-fullscreen', (event) => {
   const win = windowFromEvent(event);
-  if (win) win.setFullScreen(!win.isFullScreen());
+  if (!win) return false;
+  if (win.isFullScreen()) {
+    win.setFullScreen(false);
+    return false;
+  }
+  if (process.platform === 'win32' && isGlassModeForWindow(win)) {
+    const isCurrentlyMax = Boolean(glassMaxState.get(win)?.active || win.isMaximized());
+    return setGlassMaximized(win, !isCurrentlyMax);
+  }
+  win.setFullScreen(true);
+  return win.isFullScreen();
 });
 ipcMain.handle('window:set-fullscreen', (event, state) => {
   const win = windowFromEvent(event);
@@ -2356,12 +2534,19 @@ ipcMain.handle('settings:update', (_event, nextSettings) => {
     }
   }
 
+  if ('themePreset' in nextSettings) {
+    for (const win of browserWindows) {
+      if (!win || win.isDestroyed()) continue;
+      applyWindowMaterial(win, incognitoWindows.has(win));
+    }
+  }
+
   if (mediaWindow && !mediaWindow.isDestroyed()) {
     mediaWindow.webContents.send('media:appearance', {
-      themePreset: appSettings.themePreset || 'indigo',
-      accentColor: appSettings.accentColor || '#b69eff',
-      componentBgColor: appSettings.componentBgColor || '#1c1d3b',
-      borderColor: appSettings.borderColor || '#2f3258'
+      themePreset: appSettings.themePreset || 'glass',
+      accentColor: appSettings.accentColor || '#8be2bf',
+      componentBgColor: appSettings.componentBgColor || '#161e26',
+      borderColor: appSettings.borderColor || '#2d3b38'
     });
   }
 
@@ -2422,7 +2607,7 @@ ipcMain.on('adblock:get-site-config', (event, url) => {
   let host = '';
   try {
     host = new URL(url).hostname.toLowerCase();
-  } catch {}
+  } catch { }
 
   const isWhitelisted = (appSettings.whitelistedDomains || []).some((domain) => {
     const d = String(domain || '').toLowerCase().trim();
@@ -2564,16 +2749,20 @@ function hideMediaWidget() {
   }
 }
 
-ipcMain.on('media:update-state', (_event, state) => {
+let lastMediaSenderContents = null;
+
+ipcMain.on('media:update-state', (event, state) => {
   const exists = Boolean(state.exists);
   mediaState.exists = exists;
   mediaState.playing = Boolean(state.playing);
 
   if (exists) {
+    lastMediaSenderContents = event.sender;
     mediaState.title = state.title || '';
     mediaState.thumbnail = state.thumbnail || '';
     mediaState.url = state.url || '';
   } else {
+    lastMediaSenderContents = null;
     mediaState.title = '';
     mediaState.thumbnail = '';
     mediaState.url = '';
@@ -2582,12 +2771,17 @@ ipcMain.on('media:update-state', (_event, state) => {
 
   if (appSettings.desktopMediaDisk) {
     showMediaWidget();
-    mediaWindow?.webContents.send('media:state', mediaState);
   }
 });
 
 ipcMain.on('media:control-action', (_event, action) => {
-  const browserWindow = findReusableBrowserWindow();
+  let browserWindow = null;
+  if (lastMediaSenderContents && !lastMediaSenderContents.isDestroyed()) {
+    browserWindow = BrowserWindow.fromWebContents(lastMediaSenderContents);
+  }
+  if (!browserWindow || browserWindow.isDestroyed()) {
+    browserWindow = findReusableBrowserWindow();
+  }
   if (!browserWindow) return;
 
   if (action === 'go-to-tab') {
@@ -2659,10 +2853,10 @@ ipcMain.on('media:appearance-update', (_event, appearance) => {
   saveSettings();
   if (mediaWindow && !mediaWindow.isDestroyed()) {
     mediaWindow.webContents.send('media:appearance', {
-      themePreset: appSettings.themePreset || 'indigo',
-      accentColor: appSettings.accentColor || '#b69eff',
-      componentBgColor: appSettings.componentBgColor || '#1c1d3b',
-      borderColor: appSettings.borderColor || '#2f3258'
+      themePreset: appSettings.themePreset || 'glass',
+      accentColor: appSettings.accentColor || '#8be2bf',
+      componentBgColor: appSettings.componentBgColor || '#161e26',
+      borderColor: appSettings.borderColor || '#2d3b38'
     });
   }
 });
@@ -2803,7 +2997,7 @@ ipcMain.on('webview:show-notification', (event, { id, title, options }) => {
   if (payload.tag) {
     for (const [existingId, item] of activeSystemNotifications.entries()) {
       if (item.tag === payload.tag) {
-        try { item.notification.close(); } catch {}
+        try { item.notification.close(); } catch { }
         activeSystemNotifications.delete(existingId);
       }
     }
@@ -2861,14 +3055,14 @@ ipcMain.on('webview:show-notification', (event, { id, title, options }) => {
 
 ipcMain.on('webview:close-notification', (_event, { id, tag }) => {
   if (id && activeSystemNotifications.has(id)) {
-    try { activeSystemNotifications.get(id).notification.close(); } catch {}
+    try { activeSystemNotifications.get(id).notification.close(); } catch { }
     activeSystemNotifications.delete(id);
     return;
   }
   if (tag) {
     for (const [existingId, item] of activeSystemNotifications.entries()) {
       if (item.tag === tag) {
-        try { item.notification.close(); } catch {}
+        try { item.notification.close(); } catch { }
         activeSystemNotifications.delete(existingId);
       }
     }

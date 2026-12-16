@@ -9,10 +9,14 @@ const TOGGLE_ACTIVE_MEDIA_JS = `
       ...Array.from(document.querySelectorAll('video')),
       ...Array.from(document.querySelectorAll('audio'))
     ];
-    const isValid = (item) => item.readyState >= 2 && (item.tagName === 'AUDIO' || (item.videoWidth > 0 && item.videoHeight > 0));
-    let el = mediaElements.find((item) => !item.paused && !item.ended && isValid(item));
+    const isValid = (item) => item.readyState >= 1 && (item.tagName === 'AUDIO' || (item.videoWidth > 0 && item.videoHeight > 0));
+    let el = mediaElements.find((item) => !item.paused && !item.ended && !item.muted && isValid(item));
+    if (!el) el = mediaElements.find((item) => !item.paused && !item.ended && isValid(item));
     if (!el) {
       el = mediaElements.find((item) => item.paused && !item.ended && item.currentTime > 0 && isValid(item));
+    }
+    if (!el) {
+      el = mediaElements.find((item) => item.paused && !item.ended && isValid(item));
     }
     if (!el) return null;
     if (el.paused) {
@@ -41,12 +45,13 @@ const THEME_PRESET_PALETTES = {
   forest: { accentColor: '#6ee7b7', componentBgColor: '#151d19', borderColor: '#2b3d35' },
   midnight: { accentColor: '#7aa7ff', componentBgColor: '#11182b', borderColor: '#263455' },
   carbon: { accentColor: '#dadde2', componentBgColor: '#181a1c', borderColor: '#2c3035' },
-  sunrise: { accentColor: '#ffb15d', componentBgColor: '#211814', borderColor: '#453229' }
+  sunrise: { accentColor: '#ffb15d', componentBgColor: '#211814', borderColor: '#453229' },
+  glass: { accentColor: '#8be2bf', componentBgColor: '#161e26', borderColor: '#2d3b38' }
 };
 
 const DEFAULT_APPEARANCE = {
-  themePreset: 'indigo',
-  ...THEME_PRESET_PALETTES.indigo
+  themePreset: 'glass',
+  ...THEME_PRESET_PALETTES.glass
 };
 
 const ICONS = {
@@ -77,7 +82,8 @@ const ICONS = {
   'sidebar': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
   'sparkles': '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/>',
   'trash': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
-  'square': '<rect x="6" y="6" width="12" height="12" rx="1"/>',
+  'square': '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+  'restore': '<rect x="5" y="8" width="10" height="10" rx="1.5"/><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5H17.5A1.5 1.5 0 0 1 19 6.5V13.5A1.5 1.5 0 0 1 17.5 15H15"/>',
   'screen': '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
   'star': '<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/>',
   'star-fill': '<path fill="currentColor" d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/>',
@@ -90,6 +96,9 @@ const ICONS = {
   'compass': '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
   'disc': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/>',
   'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  'wifi-off': '<line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+  'alert-circle': '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+  'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
   'palette': '<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C21.437 6.438 17.203 2 12 2Z"/>'
 };
 
@@ -314,8 +323,13 @@ function persistSettings(nextSettings = {}) {
   if ('themePreset' in nextSettings) {
     refreshHomeTabsAppearance();
     updatePageTheme();
+    updateAmbientGlow();
+    startAmbientSampler();
   }
-  if ('ambientVideoGlow' in nextSettings) updateAmbientGlow();
+  if ('ambientVideoGlow' in nextSettings) {
+    updateAmbientGlow();
+    startAmbientSampler();
+  }
   updateSidebarVisibility();
 }
 
@@ -328,14 +342,18 @@ async function samplePlayingMedia(tab) {
           ...Array.from(document.querySelectorAll('video')),
           ...Array.from(document.querySelectorAll('audio'))
         ];
+        const hasDimsOrAudio = (item) => item.tagName === 'AUDIO' || (item.videoWidth > 0 && item.videoHeight > 0);
         
-        // Find playing media first
-        let el = mediaElements.find((item) => !item.paused && !item.ended && item.readyState >= 2 && (item.tagName === 'AUDIO' || (item.videoWidth > 0 && item.videoHeight > 0)));
+        // Find playing media first (prefer unmuted media)
+        let el = mediaElements.find((item) => !item.paused && !item.ended && !item.muted && item.readyState >= 1 && hasDimsOrAudio(item));
+        if (!el) {
+          el = mediaElements.find((item) => !item.paused && !item.ended && item.readyState >= 1 && hasDimsOrAudio(item));
+        }
         let playing = true;
         
         // If not playing, find paused media that has been played (has progress)
         if (!el) {
-          el = mediaElements.find((item) => item.paused && !item.ended && item.currentTime > 0 && item.readyState >= 2 && (item.tagName === 'AUDIO' || (item.videoWidth > 0 && item.videoHeight > 0)));
+          el = mediaElements.find((item) => item.paused && !item.ended && item.currentTime > 0 && item.readyState >= 1 && hasDimsOrAudio(item));
           playing = false;
         }
         
@@ -367,6 +385,31 @@ async function samplePlayingMedia(tab) {
   } catch {
     return null;
   }
+}
+
+let lastSentMediaPayloadJson = '';
+let mediaSyncTimer = null;
+
+function pushMediaStateIfChanged(payload) {
+  const serialized = JSON.stringify(payload);
+  if (serialized === lastSentMediaPayloadJson) return;
+  lastSentMediaPayloadJson = serialized;
+  window.faibilo.sendMediaState(payload);
+}
+
+function ensureMediaSyncPolling() {
+  const hasAnyMedia = tabs.some((t) => !t.special && !t.isSleeping && t.media);
+  if (!hasAnyMedia) {
+    if (mediaSyncTimer) {
+      clearInterval(mediaSyncTimer);
+      mediaSyncTimer = null;
+    }
+    return;
+  }
+  if (mediaSyncTimer) return;
+  mediaSyncTimer = setInterval(() => {
+    updateMediaDisc();
+  }, 1500);
 }
 
 async function updateMediaDisc() {
@@ -424,37 +467,30 @@ async function updateMediaDisc() {
     if (activeMedia.thumbnail) mediaDiscThumb.style.backgroundImage = `url("${activeMedia.thumbnail.replace(/"/g, '%22')}")`;
     else mediaDiscThumb.style.backgroundImage = activeMediaTab.favicon ? `url("${activeMediaTab.favicon}")` : '';
 
-    if (activeMedia.playing) {
-      window.faibilo.sendMediaState({
-        playing: true,
-        title: activeMedia.title,
-        thumbnail: activeMedia.thumbnail || activeMediaTab.favicon || '',
-        url: activeMedia.url || activeMediaTab.url || '',
-        exists: true
-      });
-    } else {
-      window.faibilo.sendMediaState({
-        playing: false,
-        title: activeMedia.title,
-        thumbnail: activeMedia.thumbnail || activeMediaTab.favicon || '',
-        url: activeMedia.url || activeMediaTab.url || '',
-        exists: true
-      });
-    }
+    pushMediaStateIfChanged({
+      playing: Boolean(activeMedia.playing),
+      title: activeMedia.title,
+      thumbnail: activeMedia.thumbnail || activeMediaTab.favicon || '',
+      url: activeMedia.url || activeMediaTab.url || '',
+      exists: true
+    });
   } else {
     currentMediaTabId = null;
     mediaDisc.classList.add('hidden');
     mediaDisc.classList.remove('playing');
 
-    window.faibilo.sendMediaState({
+    pushMediaStateIfChanged({
       playing: false,
       exists: false
     });
   }
+
+  ensureMediaSyncPolling();
+  startAmbientSampler();
 }
 
 function applyAppearance() {
-  const preset = THEME_PRESET_PALETTES[settings.themePreset] ? settings.themePreset : 'indigo';
+  const preset = THEME_PRESET_PALETTES[settings.themePreset] ? settings.themePreset : 'glass';
   const palette = THEME_PRESET_PALETTES[preset];
   document.documentElement.dataset.theme = preset;
   document.documentElement.style.removeProperty('--accent');
@@ -471,6 +507,7 @@ function applyAppearance() {
       borderColor: palette.borderColor
     });
   }
+  refreshHomeTabs();
 }
 
 function normalizeCssColor(value) {
@@ -487,94 +524,22 @@ function updatePageTheme() {
   applyAppearance();
 }
 
-function setAmbientState(active, color) {
-  const presetPalette = THEME_PRESET_PALETTES[settings.themePreset] || THEME_PRESET_PALETTES.indigo;
-  ambientGlow.classList.toggle('active', Boolean(active && settings.ambientVideoGlow));
-  ambientGlow.style.setProperty('--ambient-color', color || presetPalette.accentColor);
-}
-
-async function sampleTabVideo(tab) {
-  if (!tab?.webview || tab.special === 'settings') return null;
-  try {
-    return await tab.webview.executeJavaScript(`
-      (() => {
-        const videos = Array.from(document.querySelectorAll('video'));
-        const video = videos.find((item) => !item.paused && !item.ended && item.readyState >= 2 && item.videoWidth > 0 && item.videoHeight > 0);
-        if (!video) return null;
-        let color = '';
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 12;
-          canvas.height = 12;
-          const context = canvas.getContext('2d', { willReadFrequently: true });
-          context.drawImage(video, 0, 0, 12, 12);
-          const data = context.getImageData(0, 0, 12, 12).data;
-          let red = 0;
-          let green = 0;
-          let blue = 0;
-          for (let index = 0; index < data.length; index += 4) {
-            red += data[index];
-            green += data[index + 1];
-            blue += data[index + 2];
-          }
-          const pixels = data.length / 4;
-          color = 'rgb(' + Math.round(red / pixels) + ', ' + Math.round(green / pixels) + ', ' + Math.round(blue / pixels) + ')';
-        } catch {
-          color = '';
-        }
-        return { color, time: video.currentTime };
-      })()
-    `, true);
-  } catch {
-    return null;
-  }
+function setAmbientState() {
+  if (!ambientGlow) return;
+  ambientGlow.classList.remove('active');
 }
 
 async function updateAmbientGlow() {
-  if (!settings.ambientVideoGlow) {
-    setAmbientState(false);
-    return;
-  }
-  const hasActiveMedia = tabs.some((t) => t.media?.playing);
-  if (!hasActiveMedia) {
-    setAmbientState(false);
-    return;
-  }
-  const tabOrder = [
-    activeTab(),
-    ...tabs.filter((tab) => tab.id !== activeTabId && !tab.special)
-  ];
-  for (const tab of tabOrder) {
-    if (!tab?.media?.playing) continue;
-    const sample = await sampleTabVideo(tab);
-    if (!sample) continue;
-    setAmbientState(true, sample.color);
-    return;
-  }
   setAmbientState(false);
 }
+
+let ambientSampleIntervalMs = 0;
 
 function startAmbientSampler() {
   if (ambientSampleTimer) clearInterval(ambientSampleTimer);
   ambientSampleTimer = null;
-  if (!settings.ambientVideoGlow || settings.efficiencyMode) {
-    setAmbientState(false);
-    return;
-  }
-  const hasActiveMedia = tabs.some((t) => t.media?.playing && !t.isSleeping);
-  if (!hasActiveMedia) {
-    setAmbientState(false);
-    return;
-  }
-  const interval = browserInBackground ? 4500 : 1500;
-  ambientSampleTimer = setInterval(() => {
-    if (browserInBackground) {
-      updateMediaDisc();
-      return;
-    }
-    updateAmbientGlow();
-    updateMediaDisc();
-  }, interval);
+  ambientSampleIntervalMs = 0;
+  setAmbientState(false);
 }
 
 function refreshHomeTabs() {
@@ -584,7 +549,11 @@ function refreshHomeTabs() {
 async function refreshStartPage(tab) {
   if (!tab?.webview || tab.special || !isHomeUrl(tab.url)) return;
   try {
+    const preset = THEME_PRESET_PALETTES[settings.themePreset] ? settings.themePreset : 'glass';
+    const palette = THEME_PRESET_PALETTES[preset];
     const payload = {
+      themePreset: preset,
+      accentColor: palette.accentColor,
       favorites: favoriteApps.slice(0, 8).map((item) => ({ name: item.name, url: item.url })),
       history: IS_INCOGNITO ? [] : historyItems.slice(0, 8).map((item) => ({ title: item.title, url: item.url })),
       searchEngine: settings.searchEngine || 'google',
@@ -620,10 +589,7 @@ setInterval(async () => {
 }, 800);
 
 function refreshHomeTabsAppearance() {
-  tabs.forEach((tab) => {
-    if (!tab.webview || !isHomeUrl(tab.url)) return;
-    tab.webview.src = webviewUrl(HOME_URL);
-  });
+  refreshHomeTabs();
 }
 
 function activeTab() {
@@ -996,6 +962,9 @@ function createTab(url = newTabUrl(), activate = true) {
     loadProgress: 0,
     loadCompleting: false,
     loadError: false,
+    errorCode: 0,
+    failedUrl: '',
+    errorInfo: null,
     lastErrorMessage: '',
     canGoBack: false,
     canGoForward: false,
@@ -1113,6 +1082,276 @@ function finishTabLoadProgress(tab) {
   }, 260);
 }
 
+function classifyLoadError(errorCode, errorDescription = '', failedUrl = '') {
+  const code = typeof errorCode === 'number' ? errorCode : -2;
+  const desc = String(errorDescription || '').trim();
+  let host = '';
+  try {
+    const parsed = new URL(failedUrl);
+    host = parsed.hostname || parsed.host || '';
+  } catch {}
+  const targetLabel = host || 'this site';
+
+  if (code === -106 || /INTERNET_DISCONNECTED/i.test(desc) || !navigator.onLine) {
+    return {
+      type: 'offline',
+      tabTitle: 'No internet',
+      icon: 'wifi-off',
+      title: 'No internet connection',
+      desc: 'Your device appears to be offline, so this page could not be reached.',
+      codeLabel: desc || 'ERR_INTERNET_DISCONNECTED',
+      tips: [
+        'Check that Wi-Fi or your network cable is connected.',
+        'Try reconnecting to your network, then click Try again.'
+      ]
+    };
+  }
+
+  if (code === -105 || code === -137 || /NAME_NOT_RESOLVED|NAME_RESOLUTION/i.test(desc)) {
+    return {
+      type: 'dns',
+      tabTitle: 'Server not found',
+      icon: 'alert-circle',
+      title: host ? `We can’t connect to the server at ${host}` : 'This site can’t be reached',
+      desc: 'The web address could not be resolved or the server is not responding.',
+      codeLabel: desc || 'ERR_NAME_NOT_RESOLVED',
+      tips: [
+        'Check the web address for typos (for example, ww.example.com instead of www.example.com).',
+        'If other sites also fail to load, check your DNS or network connection.'
+      ]
+    };
+  }
+
+  if (code === -118 || code === -7 || /TIMED_OUT/i.test(desc)) {
+    return {
+      type: 'timeout',
+      tabTitle: 'Connection timed out',
+      icon: 'clock',
+      title: 'The connection has timed out',
+      desc: `The server at ${targetLabel} took too long to respond.`,
+      codeLabel: desc || 'ERR_CONNECTION_TIMED_OUT',
+      tips: [
+        'The site may be temporarily busy or unavailable. Try again in a moment.',
+        'Check your firewall, VPN, or proxy settings if multiple sites time out.'
+      ]
+    };
+  }
+
+  if (code === -102 || code === -100 || code === -101 || code === -104 || code === -108 || code === -109 || /CONNECTION_(REFUSED|RESET|CLOSED|FAILED)/i.test(desc)) {
+    return {
+      type: 'connection',
+      tabTitle: 'Unable to connect',
+      icon: 'alert-circle',
+      title: 'Unable to connect',
+      desc: `Faibilo couldn’t establish a connection to ${targetLabel}.`,
+      codeLabel: desc || 'ERR_CONNECTION_FAILED',
+      tips: [
+        'The server may be offline or refusing connections on this port.',
+        'Verify the address or local server port and try again.'
+      ]
+    };
+  }
+
+  if ((code <= -200 && code >= -217) || code === -107 || code === -113 || code === -117 || /CERT_|SSL_|INSECURE/i.test(desc)) {
+    return {
+      type: 'ssl',
+      tabTitle: 'Security warning',
+      icon: 'shield-alert',
+      title: 'Your connection isn’t private',
+      desc: `Faibilo could not verify a secure connection to ${targetLabel}.`,
+      codeLabel: desc || 'ERR_SSL_ERROR',
+      tips: [
+        'Verify that your system date and time are set correctly.',
+        'A captive Wi-Fi portal, antivirus scanner, or proxy may be intercepting HTTPS traffic.'
+      ]
+    };
+  }
+
+  if (code === -20 || code === -22 || code === -27 || code === -30 || /BLOCKED_BY_/i.test(desc)) {
+    return {
+      type: 'blocked',
+      tabTitle: 'Page blocked',
+      icon: 'shield',
+      title: 'This page is blocked',
+      desc: `Access to ${targetLabel} was blocked by browser shields or site security policy.`,
+      codeLabel: desc || 'ERR_BLOCKED_BY_CLIENT',
+      tips: [
+        'If this site was blocked by ad or tracker rules, review Shields & Ad Blocker settings.',
+        'Some pages also disallow loading in embedded or restricted contexts.'
+      ]
+    };
+  }
+
+  if (code === -6 || /FILE_NOT_FOUND/i.test(desc)) {
+    return {
+      type: 'not-found',
+      tabTitle: 'File not found',
+      icon: 'file-text',
+      title: 'File not found',
+      desc: 'Faibilo couldn’t find the file or directory at this path.',
+      codeLabel: desc || 'ERR_FILE_NOT_FOUND',
+      tips: [
+        'Check whether the file was moved, renamed, or deleted.',
+        'Double-check the spelling and path in the address bar.'
+      ]
+    };
+  }
+
+  if (code === -9999 || /TAB_CRASHED/i.test(desc)) {
+    return {
+      type: 'crashed',
+      tabTitle: 'Tab crashed',
+      icon: 'alert-triangle',
+      title: 'This tab stopped responding',
+      desc: 'Something went wrong while displaying this page.',
+      codeLabel: 'TAB_CRASHED',
+      tips: [
+        'Click Try again to reload the page.',
+        'If this repeats, closing unused tabs or heavy extensions can help.'
+      ]
+    };
+  }
+
+  return {
+    type: 'unavailable',
+    tabTitle: 'Page unavailable',
+    icon: 'alert-circle',
+    title: 'This page isn’t available',
+    desc: `Faibilo couldn’t finish loading ${targetLabel}.`,
+    codeLabel: desc || 'ERR_FAILED',
+    tips: [
+      'Try reloading the page.',
+      'If the problem continues, the site may be temporarily down.'
+    ]
+  };
+}
+
+function canGoBackFromError(tab) {
+  if (!tab?.loadError || !tab?.webview) return false;
+  if (tab.canGoBack || tab.webview.canGoBack?.()) return true;
+  try {
+    const current = tab.webview.getURL?.() || '';
+    return Boolean(current && current !== 'about:blank' && current !== (tab.failedUrl || tab.url));
+  } catch {
+    return false;
+  }
+}
+
+function safeWebviewUrl(webview) {
+  try {
+    return String(webview?.getURL?.() || '');
+  } catch {
+    return '';
+  }
+}
+
+function goBackFromError(tab) {
+  if (!tab?.webview) return;
+  const failedUrl = tab.failedUrl || tab.url;
+  tab.loadError = false;
+  tab._failedAt = 0;
+  tab.errorCode = 0;
+  tab.failedUrl = '';
+  tab.errorInfo = null;
+  tab.lastErrorMessage = '';
+  tab.webview.classList.remove('error-hidden');
+  const current = safeWebviewUrl(tab.webview);
+  if (current && current !== 'about:blank' && !current.startsWith('chrome-error://') && current !== failedUrl) {
+    tab.url = isStartPageUrl(current) ? HOME_URL : current;
+    tab.canGoBack = Boolean(tab.webview.canGoBack?.());
+    tab.canGoForward = Boolean(tab.webview.canGoForward?.());
+    try {
+      tab.title = isHomeUrl(tab.url) ? 'Faibilo Start' : (tab.webview.getTitle?.() || tab.url);
+    } catch {
+      tab.title = isHomeUrl(tab.url) ? 'Faibilo Start' : tab.url;
+    }
+    updateChrome();
+    renderTabs();
+    return;
+  }
+  if (tab.webview.canGoBack?.()) {
+    tab.webview.goBack();
+    return;
+  }
+  navigateTab(tab, HOME_URL);
+}
+
+function reloadTab(tab, ignoreCache = false) {
+  if (!tab || tab.special === 'settings') return;
+  if (tab.isSleeping) {
+    wakeTab(tab);
+    return;
+  }
+  if (tab.loadError && tab.failedUrl) {
+    const retryUrl = tab.failedUrl;
+    tab.loadError = false;
+    tab._failedAt = 0;
+    tab.errorCode = 0;
+    tab.failedUrl = '';
+    tab.errorInfo = null;
+    tab.lastErrorMessage = '';
+    tab.webview?.classList.remove('error-hidden');
+    tab.url = retryUrl;
+    tab.webview.src = webviewUrl(retryUrl);
+    updateChrome();
+    renderTabs();
+    return;
+  }
+  if (!tab.webview) return;
+  tab.webview.classList.remove('error-hidden');
+  if (ignoreCache && tab.webview.reloadIgnoringCache) tab.webview.reloadIgnoringCache();
+  else tab.webview.reload();
+}
+
+function renderErrorPage() {
+  const errorView = $('#errorPageView');
+  if (!errorView) return;
+  const tab = activeTab();
+  const shouldShow = Boolean(
+    tabs.length > 0 &&
+    tab &&
+    tab.special !== 'settings' &&
+    tab.loadError &&
+    !tab.loading
+  );
+  tabs.forEach((item) => {
+    if (!item.webview) return;
+    const hideForError = Boolean(item.loadError && !item.loading);
+    item.webview.classList.toggle('error-hidden', hideForError);
+  });
+  errorView.classList.toggle('hidden', !shouldShow);
+  if (!shouldShow) return;
+
+  const info = tab.errorInfo || classifyLoadError(tab.errorCode, tab.lastErrorMessage, tab.failedUrl || tab.url);
+  errorView.dataset.errorType = info.type || 'unavailable';
+
+  const iconEl = $('#errorPageIcon');
+  if (iconEl) setIcon(iconEl, info.icon || 'alert-circle');
+  const titleEl = $('#errorPageTitle');
+  if (titleEl) titleEl.textContent = info.title;
+  const descEl = $('#errorPageDesc');
+  if (descEl) descEl.textContent = info.desc;
+  const codeEl = $('#errorPageCode');
+  if (codeEl) codeEl.textContent = info.codeLabel || 'ERR_FAILED';
+  const urlEl = $('#errorPageUrl');
+  if (urlEl) urlEl.textContent = tab.failedUrl || tab.url || '';
+
+  const tipsEl = $('#errorPageTips');
+  if (tipsEl) {
+    tipsEl.innerHTML = '';
+    (info.tips || []).forEach((tip) => {
+      const li = document.createElement('li');
+      li.textContent = tip;
+      tipsEl.appendChild(li);
+    });
+  }
+
+  const backBtn = $('#errorBackBtn');
+  if (backBtn) {
+    backBtn.classList.toggle('hidden', !canGoBackFromError(tab));
+  }
+}
+
 function bindWebview(tab) {
   if (tab.webviewBound) return;
   tab.webviewBound = true;
@@ -1120,19 +1359,40 @@ function bindWebview(tab) {
   tab.webview.addEventListener('permissionrequest', (e) => handleWebviewPermissionRequest(tab, e));
 
   tab.webview.addEventListener('did-start-loading', () => {
+    const currentUrl = safeWebviewUrl(tab.webview);
+    if (currentUrl.startsWith('chrome-error://')) return;
+    if (tab.loadError && Date.now() - (tab._failedAt || 0) < 1200) return;
     tab.loading = true;
     tab.loadError = false;
+    tab.errorCode = 0;
+    tab.failedUrl = '';
+    tab.errorInfo = null;
     tab.lastErrorMessage = '';
+    tab.webview.classList.remove('error-hidden');
     startTabLoadProgress(tab);
     updateChrome();
     renderTabs();
   });
 
   tab.webview.addEventListener('did-start-navigation', (event) => {
-    if (event?.isMainFrame !== false) advanceTabLoadProgress(tab, 28);
+    if (event?.isMainFrame === false) return;
+    const navUrl = String(event?.url || '');
+    if (navUrl.startsWith('chrome-error://')) return;
+    if (!event?.isSameDocument) {
+      tab.loadError = false;
+      tab._failedAt = 0;
+      tab.errorCode = 0;
+      tab.failedUrl = '';
+      tab.errorInfo = null;
+      tab.lastErrorMessage = '';
+      tab.webview.classList.remove('error-hidden');
+    }
+    advanceTabLoadProgress(tab, 28);
   });
 
   tab.webview.addEventListener('dom-ready', () => {
+    const currentUrl = safeWebviewUrl(tab.webview);
+    if (currentUrl.startsWith('chrome-error://')) return;
     advanceTabLoadProgress(tab, 76);
     if (tab.muted) {
       try { tab.webview?.setAudioMuted?.(true); } catch {}
@@ -1144,6 +1404,23 @@ function bindWebview(tab) {
     finishTabLoadProgress(tab);
     tab.canGoBack = tab.webview.canGoBack();
     tab.canGoForward = tab.webview.canGoForward();
+    const currentUrl = safeWebviewUrl(tab.webview);
+    if (tab.loadError || currentUrl.startsWith('chrome-error://')) {
+      if (!tab.loadError) {
+        tab.loadError = true;
+        tab.errorCode = tab.errorCode || -2;
+        tab.failedUrl = tab.failedUrl || tab.url || '';
+        tab.errorInfo = classifyLoadError(tab.errorCode, tab.lastErrorMessage, tab.failedUrl);
+        tab.title = tab.errorInfo.tabTitle;
+      }
+      updateChrome();
+      renderTabs();
+      if (bootReadyPending) {
+        bootReadyPending = false;
+        signalAppReadyOnce();
+      }
+      return;
+    }
     syncNavigation(tab);
     updateChrome();
     updateAmbientGlow();
@@ -1160,22 +1437,59 @@ function bindWebview(tab) {
     if (event?.isMainFrame === false) return;
     const isAbort = event?.errorCode === -3 || /aborted/i.test(event?.errorDescription || '');
     if (isAbort) return;
+    const failedUrl = (event?.validatedURL && !event.validatedURL.startsWith('chrome-error://'))
+      ? event.validatedURL
+      : (tab.failedUrl || tab.url || '');
+    const info = classifyLoadError(event?.errorCode, event?.errorDescription, failedUrl);
+    tab.loading = false;
+    finishTabLoadProgress(tab);
+    tab.url = failedUrl || tab.url;
+    tab.loadError = true;
+    tab._failedAt = Date.now();
+    tab.errorCode = typeof event?.errorCode === 'number' ? event.errorCode : -2;
+    tab.failedUrl = failedUrl;
+    tab.errorInfo = info;
+    tab.lastErrorMessage = event?.errorDescription || info.desc;
+    tab.title = info.tabTitle;
+    tab.favicon = '';
+    updateChrome();
+    renderTabs();
+    if (bootReadyPending) {
+      bootReadyPending = false;
+      signalAppReadyOnce();
+    }
+  });
+
+  const handleRendererCrash = () => {
+    const failedUrl = tab.url || '';
+    const info = classifyLoadError(-9999, 'TAB_CRASHED', failedUrl);
     tab.loading = false;
     finishTabLoadProgress(tab);
     tab.loadError = true;
-    tab.lastErrorMessage = event?.errorDescription || 'This page could not be loaded.';
-    tab.title = 'Page unavailable';
+    tab._failedAt = Date.now();
+    tab.errorCode = -9999;
+    tab.failedUrl = failedUrl;
+    tab.errorInfo = info;
+    tab.lastErrorMessage = info.desc;
+    tab.title = info.tabTitle;
     updateChrome();
     renderTabs();
-  });
+  };
+  tab.webview.addEventListener('render-process-gone', handleRendererCrash);
+  tab.webview.addEventListener('crashed', handleRendererCrash);
 
   tab.webview.addEventListener('page-title-updated', (event) => {
+    if (tab.loadError || safeWebviewUrl(tab.webview).startsWith('chrome-error://')) return;
     tab.title = isHomeUrl(tab.url) ? 'Faibilo Start' : event.title || 'Untitled';
     scheduleTabsRender();
   });
 
   tab.webview.addEventListener('page-favicon-updated', (event) => {
+    if (tab.loadError || safeWebviewUrl(tab.webview).startsWith('chrome-error://')) return;
     tab.favicon = event.favicons?.[0] || '';
+    tab._websiteGlowKey = '';
+    tab._websiteGlowColor = '';
+    if (tab.id === activeTabId) updateAmbientGlow();
     scheduleTabsRender();
   });
 
@@ -1230,8 +1544,11 @@ function bindWebview(tab) {
   });
 
   // Listen to native media state changes for instant, smooth updates
-  tab.webview.addEventListener('media-started-playing', () => {
-    updateMediaDisc();
+  tab.webview.addEventListener('media-started-playing', async () => {
+    await updateMediaDisc();
+    if (!tab.media?.playing) {
+      setTimeout(() => { updateMediaDisc(); }, 450);
+    }
   });
   tab.webview.addEventListener('media-paused', () => {
     updateMediaDisc();
@@ -1239,12 +1556,31 @@ function bindWebview(tab) {
 }
 
 function syncNavigation(tab) {
-  const current = tab.webview.getURL();
+  const current = safeWebviewUrl(tab.webview);
+  if (current.startsWith('chrome-error://') || tab.loadError) {
+    tab.canGoBack = tab.webview.canGoBack();
+    tab.canGoForward = tab.webview.canGoForward();
+    if (!tab.loadError) {
+      tab.loadError = true;
+      tab.errorCode = tab.errorCode || -2;
+      tab.failedUrl = tab.failedUrl || tab.url || '';
+      tab.errorInfo = classifyLoadError(tab.errorCode, tab.lastErrorMessage, tab.failedUrl);
+      tab.title = tab.errorInfo.tabTitle;
+    }
+    updateChrome();
+    renderTabs();
+    return;
+  }
   tab.url = isStartPageUrl(current) ? HOME_URL : current;
   tab.canGoBack = tab.webview.canGoBack();
   tab.canGoForward = tab.webview.canGoForward();
   tab.loadError = false;
+  tab._failedAt = 0;
+  tab.errorCode = 0;
+  tab.failedUrl = '';
+  tab.errorInfo = null;
   tab.lastErrorMessage = '';
+  tab.webview.classList.remove('error-hidden');
   addHistory(tab);
   updateChrome();
   if (tab.id === activeTabId) updatePageTheme();
@@ -1285,7 +1621,12 @@ function navigateTab(tab, url) {
 
   tab.url = url;
   tab.loadError = false;
+  tab._failedAt = 0;
+  tab.errorCode = 0;
+  tab.failedUrl = '';
+  tab.errorInfo = null;
   tab.lastErrorMessage = '';
+  tab.webview.classList.remove('error-hidden');
   tab.webview.src = webviewUrl(url);
   updateChrome();
   renderTabs();
@@ -1470,8 +1811,7 @@ function bindTabsContainerEvents() {
     if (action === 'new-tab') {
       createTab(newTabUrl());
     } else if (action === 'reload' && currentTab?.webview) {
-      if (currentTab.isSleeping) wakeTab(currentTab);
-      else currentTab.webview.reload();
+      reloadTab(currentTab);
     } else if (action === 'duplicate' && currentTab && !currentTab.special) {
       createTab(isHomeUrl(currentTab.url) ? newTabUrl() : currentTab.url);
     } else if (action === 'toggle-mute' && currentTab && !currentTab.special) {
@@ -1708,6 +2048,7 @@ function updateChrome() {
     bookmarkButton.classList.remove('active');
     closeOmniboxSuggestions();
     updateEmptyStateVisibility();
+    renderErrorPage();
     return;
   }
   updateEmptyStateVisibility();
@@ -1720,13 +2061,15 @@ function updateChrome() {
     setIcon(bookmarkButton, 'star');
     bookmarkButton.classList.remove('active');
     closeOmniboxSuggestions();
+    renderErrorPage();
     return;
   }
   address.value = displayUrl(tab.url);
   setIcon(security, tab.loadError ? 'x-circle' : tab.url.startsWith('https://') ? 'lock' : tab.url.startsWith('file://') ? 'file-text' : isHomeUrl(tab.url) ? 'search' : 'shield-alert');
   setIcon(reloadButton, tab.loading ? 'x' : 'rotate-cw');
-  $('#back').disabled = !tab.canGoBack;
+  $('#back').disabled = !(tab.canGoBack || canGoBackFromError(tab));
   $('#forward').disabled = !tab.canGoForward;
+  renderErrorPage();
   const bookmarked = isBookmarked(tab.url);
   setIcon(bookmarkButton, bookmarked ? 'star-fill' : 'star');
   bookmarkButton.classList.toggle('active', bookmarked);
@@ -1869,10 +2212,11 @@ function renderFavorites() {
     return;
   }
   container.classList.remove('empty-list');
-  favoriteApps.forEach((app) => {
+  favoriteApps.forEach((app, index) => {
     const item = document.createElement('div');
     item.className = 'favorite-app';
     item.dataset.url = app.url;
+    item.style.setProperty('--app-stagger', `${Math.min(index * 28, 220)}ms`);
     if (currentSidedAppUrl && app.url === currentSidedAppUrl) {
       item.classList.add('is-sided-active');
     }
@@ -1887,7 +2231,12 @@ function renderFavorites() {
     const image = item.querySelector('img');
     setFavoriteImageFallback(image);
     const launchButton = item.querySelector('.favorite-launch');
-    launchButton.addEventListener('click', () => createTab(app.url));
+    launchButton.addEventListener('click', () => {
+      launchButton.classList.remove('is-launching');
+      void launchButton.offsetWidth;
+      launchButton.classList.add('is-launching');
+      createTab(app.url);
+    });
     launchButton.addEventListener('contextmenu', (event) => {
       event.preventDefault();
       openSideWebPanel(app.name, app.url);
@@ -2680,13 +3029,17 @@ function runBrowserCommand(command) {
     resetZoom();
     updateZoomMenuLabel();
   }
-  if (command === 'go-back') activeTab()?.webview?.goBack();
+  if (command === 'go-back') {
+    const tab = activeTab();
+    if (tab?.loadError) goBackFromError(tab);
+    else tab?.webview?.goBack();
+  }
   if (command === 'go-forward') activeTab()?.webview?.goForward();
   if (command === 'reload') {
     const tab = activeTab();
     if (tab?.webview) {
       if (tab.loading) tab.webview.stop();
-      else tab.webview.reload();
+      else reloadTab(tab);
     }
   }
   if (command === 'print') activeTab()?.webview?.print();
@@ -2820,11 +3173,7 @@ function handleShortcutInput(input, event) {
     event.preventDefault();
     const tab = activeTab();
     if (tab?.webview) {
-      if (input?.shift || event?.shiftKey) {
-        tab.webview.reloadIgnoringCache();
-      } else {
-        tab.webview.reload();
-      }
+      reloadTab(tab, Boolean(input?.shift || event?.shiftKey));
     }
     return true;
   }
@@ -3137,13 +3486,26 @@ tabsOverflowButton.addEventListener('click', () => {
   updateTabsOverflow();
   tabsMenu.classList.toggle('hidden');
 });
-$('#back').addEventListener('click', () => activeTab()?.webview?.goBack());
+$('#back').addEventListener('click', () => {
+  const tab = activeTab();
+  if (tab?.loadError) goBackFromError(tab);
+  else tab?.webview?.goBack();
+});
 $('#forward').addEventListener('click', () => activeTab()?.webview?.goForward());
 $('#reload').addEventListener('click', () => {
   const tab = activeTab();
   if (!tab?.webview) return;
   if (tab.loading) tab.webview.stop();
-  else tab.webview.reload();
+  else reloadTab(tab);
+});
+$('#errorRetryBtn')?.addEventListener('click', () => reloadTab(activeTab()));
+$('#errorBackBtn')?.addEventListener('click', () => goBackFromError(activeTab()));
+$('#errorHomeBtn')?.addEventListener('click', () => navigateTab(activeTab(), HOME_URL));
+window.addEventListener('online', () => {
+  const tab = activeTab();
+  if (tab?.loadError && tab.errorInfo?.type === 'offline' && tab.failedUrl) {
+    reloadTab(tab);
+  }
 });
 $('#home').addEventListener('click', () => navigateTab(activeTab(), HOME_URL));
 $('#go').addEventListener('click', () => navigateTab(activeTab(), normalizeInput(address.value)));
@@ -3272,6 +3634,15 @@ window.faibilo.onFullscreen((isFullscreen) => {
   }
 });
 
+window.faibilo.onMaximizedChange?.((isMaximized) => {
+  document.body.classList.toggle('window-maximized', Boolean(isMaximized));
+  const maxBtn = $('#maximize');
+  if (maxBtn) {
+    setIcon(maxBtn, isMaximized ? 'restore' : 'square');
+    maxBtn.title = isMaximized ? 'Restore' : 'Maximize';
+  }
+});
+
 window.faibilo.onBackgroundMode((inBackground) => {
   browserInBackground = Boolean(inBackground);
   startAmbientSampler();
@@ -3292,7 +3663,15 @@ document.addEventListener('click', (event) => {
 });
 
 $('#minimize').addEventListener('click', () => window.faibilo.minimize());
-$('#maximize').addEventListener('click', () => window.faibilo.maximize());
+$('#maximize').addEventListener('click', async () => {
+  const isMax = await window.faibilo.maximize();
+  document.body.classList.toggle('window-maximized', Boolean(isMax));
+  const maxBtn = $('#maximize');
+  if (maxBtn) {
+    setIcon(maxBtn, isMax ? 'restore' : 'square');
+    maxBtn.title = isMax ? 'Restore' : 'Maximize';
+  }
+});
 $('#close').addEventListener('click', () => window.faibilo.close());
 $('#permissionBlock').addEventListener('click', () => answerPermission(false));
 $('#permissionAllow').addEventListener('click', () => answerPermission(true));
@@ -3956,7 +4335,11 @@ function applySettingsToForm() {
   document.querySelectorAll('[data-theme-choice]').forEach((card) => {
     card.classList.toggle('active', card.dataset.themeChoice === activePreset);
   });
-  $('#ambientVideoGlow').checked = settings.ambientVideoGlow;
+  $('#ambientVideoGlow').checked = false;
+  const ambientRow = $('#ambientVideoGlowRow');
+  if (ambientRow) {
+    ambientRow.classList.add('hidden');
+  }
   $('#desktopMediaDisk').checked = settings.desktopMediaDisk;
 
   $('#bookmarksNewTab').checked = settings.bookmarksNewTab;
@@ -4393,6 +4776,7 @@ function updateEmptyStateVisibility() {
   const noTabs = tabs.length === 0;
   emptyView.classList.toggle('hidden', !noTabs);
   if (noTabs) {
+    $('#errorPageView')?.classList.add('hidden');
     if (settingsPage) {
       settingsPage.classList.remove('active');
       settingsPage.classList.add('hidden');
@@ -4449,17 +4833,17 @@ const TOUR_STEPS = [
     tag: 'Step 3 of 4 • Appearance & Themes',
     icon: 'palette',
     headline: 'Built-in Themes',
-    desc: 'Switch between balanced built-in themes and optional ambient video glow.',
+    desc: 'Switch between balanced built-in themes, including frosted Apple Glass.',
     features: [
       {
         icon: 'palette',
         title: 'Theme Presets',
-        text: 'Choose between Indigo (Default), Midnight, Carbon, Forest, or Sunrise in Settings → Appearance.'
+        text: 'Choose between Indigo (Default), Midnight, Carbon, Forest, Sunrise, or Apple Glass in Settings → Appearance.'
       },
       {
-        icon: 'camera',
-        title: 'Ambient Video Glow',
-        text: 'Optionally tint the area around the viewport based on playing video.'
+        icon: 'sparkles',
+        title: 'Translucent Glass Mode',
+        text: 'Frosted translucent shell over your desktop wallpaper and open windows.'
       }
     ],
     action: 'themes'
@@ -4563,6 +4947,9 @@ function renderTourStep(index) {
           </button>
           <button type="button" class="tour-theme-chip ${currentTheme === 'sunrise' ? 'active' : ''}" data-tour-theme="sunrise">
             <span class="tour-theme-dot" style="background:#ffb15d;"></span> Sunrise
+          </button>
+          <button type="button" class="tour-theme-chip ${currentTheme === 'glass' ? 'active' : ''}" data-tour-theme="glass">
+            <span class="tour-theme-dot" style="background:#8be2bf;"></span> Glass
           </button>
         </div>
       </div>
@@ -4706,6 +5093,7 @@ function initApp() {
   }
 
   createTab(INITIAL_URL || newTabUrl());
+  updateAmbientGlow();
   startAmbientSampler();
   bindEmptyTabsView();
   initTour();
