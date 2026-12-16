@@ -2208,7 +2208,7 @@ app.whenReady().then(async () => {
   if (process.platform === 'darwin') {
     app.setAboutPanelOptions({
       applicationName: 'Faibilo',
-      applicationVersion: '2.0.1',
+      applicationVersion: '2.0.2',
       copyright: 'Copyright © 2026 VenoxBhs. Developer: GRSNSSS (Saaketh).',
       credits: 'Developer: GRSNSSS (Saaketh)\nPublisher: VenoxBhs'
     });

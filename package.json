@@ -1,6 +1,6 @@
 {
   "name": "faibilo-browser",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Faibilo - a beautiful desktop web browser by GRSNSSS (Saaketh), published by VenoxBhs.",
   "main": "src/main.js",
   "scripts": {
