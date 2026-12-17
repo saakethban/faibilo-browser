@@ -30,7 +30,9 @@ function isIncognitoWindow(win) {
 }
 const pendingPermissions = new Map();
 const pendingScreenShares = new Map();
+const pendingWebDialogs = new Map();
 let screenShareRequestCounter = 0;
+let webDialogCounter = 0;
 app.setAppUserModelId('com.faibilo.browser');
 let tray = null;
 let splashWindow = null;
@@ -869,7 +871,18 @@ function buildWebviewContextMenu(contents, params) {
 
   template.push({
     label: 'Inspect',
-    click: () => contents.inspectElement(params.x, params.y)
+    click: () => {
+      if (hostWin && !hostWin.isDestroyed()) {
+        showBrowserWindow(hostWin);
+        hostWin.webContents.send('devtools:inspect-request', {
+          tabWebContentsId: contents.id,
+          x: params.x,
+          y: params.y
+        });
+      } else {
+        contents.inspectElement(params.x, params.y);
+      }
+    }
   });
 
   // Remove trailing or duplicate separators cleanly
@@ -895,19 +908,11 @@ function parsePopupDimensions(features = '') {
   return { width: w, height: h };
 }
 
-function isPopupWindowRequired({ url = '', frameName = '', features = '', disposition = '' } = {}) {
-  const rawFeatures = String(features || '').trim();
-  const hasExplicitPopupFeatures = /\b(width|height|innerwidth|innerheight|left|top|popup|toolbar|menubar|location|status)\b/i.test(rawFeatures);
-  if (hasExplicitPopupFeatures) return true;
-
+function isPopupWindowRequired({ url = '', disposition = '' } = {}) {
   if (!url || url === 'about:blank') return disposition === 'new-window';
 
-  const cleanFrame = String(frameName || '').trim().toLowerCase();
-  const isNamedChild = cleanFrame && !['_blank', '_self', '_parent', '_top'].includes(cleanFrame);
-  if (isNamedChild && disposition === 'new-window') return true;
-
   if (disposition === 'new-window') {
-    const authOrPaymentPattern = /(?:oauth|authorize|signin|sign-in|login|sso|auth\/|accounts\.google\.com|login\.microsoftonline\.com|github\.com\/login|discord\.com\/oauth2|checkout\.stripe\.com|paypal\.com\/checkout)/i;
+    const authOrPaymentPattern = /(?:oauth|authorize|signin|sign-in|login|sso|auth\/|accounts\.google\.com|login\.microsoftonline\.com|github\.com\/login|discord\.com\/oauth2|checkout\.stripe\.com|paypal\.com\/checkout|appleid\.apple\.com)/i;
     if (authOrPaymentPattern.test(url)) return true;
   }
 
@@ -938,6 +943,9 @@ function styleCreatedPopupWindow(popupWin, sourceContents) {
     popupWin.setIcon(path.join(__dirname, 'assets', 'Faibilo-logo.png'));
   } catch { }
   popupWin.setTitle(isIncognito ? 'Faibilo (Private)' : 'Faibilo');
+  applyWindowMaterial(popupWin, isIncognito);
+  popupWin.on('focus', () => applyWindowMaterial(popupWin, isIncognito));
+  popupWin.on('show', () => applyWindowMaterial(popupWin, isIncognito));
 
   popupWin.on('page-title-updated', (event, title) => {
     event.preventDefault();
@@ -1033,24 +1041,34 @@ app.on('web-contents-created', (_event, contents) => {
     if (isPopupWindowRequired({ url, frameName, features, disposition })) {
       const bounds = parsePopupDimensions(features);
       const isIncognito = contents.session === session.fromPartition('incognito');
+      const popupOpts = {
+        width: bounds.width,
+        height: bounds.height,
+        minWidth: 400,
+        minHeight: 420,
+        title: isIncognito ? 'Faibilo (Private)' : 'Faibilo',
+        icon: path.join(__dirname, 'assets', 'Faibilo-logo.png'),
+        roundedCorners: true,
+        maximizable: process.platform !== 'win32',
+        backgroundColor: '#00000000',
+        titleBarStyle: 'hidden',
+        autoHideMenuBar: true,
+        webPreferences: {
+          partition: isIncognito ? 'incognito' : 'persist:faibilo',
+          contextIsolation: true,
+          nodeIntegration: false,
+          sandbox: true
+        }
+      };
+      if (process.platform === 'win32') {
+        popupOpts.backgroundMaterial = 'acrylic';
+        popupOpts.titleBarOverlay = { color: '#00000000', symbolColor: '#f3f7f5', height: 34 };
+      } else if (process.platform === 'darwin') {
+        popupOpts.vibrancy = 'under-window';
+      }
       return {
         action: 'allow',
-        overrideBrowserWindowOptions: {
-          width: bounds.width,
-          height: bounds.height,
-          minWidth: 400,
-          minHeight: 420,
-          title: isIncognito ? 'Faibilo (Private)' : 'Faibilo',
-          icon: path.join(__dirname, 'assets', 'Faibilo-logo.png'),
-          backgroundColor: isIncognito ? '#09060c' : '#121329',
-          autoHideMenuBar: true,
-          webPreferences: {
-            partition: isIncognito ? 'incognito' : 'persist:faibilo',
-            contextIsolation: true,
-            nodeIntegration: false,
-            sandbox: true
-          }
-        }
+        overrideBrowserWindowOptions: popupOpts
       };
     }
 
@@ -1074,7 +1092,11 @@ function sendBrowserCommand(command) {
 function toggleFocusedDevTools() {
   const target = BrowserWindow.getFocusedWindow() || [...browserWindows].at(-1);
   if (!target || target.isDestroyed()) return;
-  target.webContents.toggleDevTools();
+  if (browserWindows.has(target)) {
+    target.webContents.send('devtools:toggle');
+  } else {
+    target.webContents.toggleDevTools();
+  }
 }
 
 function installKeyboardShortcuts(browserWindow) {
@@ -1082,7 +1104,11 @@ function installKeyboardShortcuts(browserWindow) {
     if (input?.type !== 'keyDown') return;
     if (input?.key === 'F12') {
       event.preventDefault();
-      browserWindow.webContents.toggleDevTools();
+      if (browserWindows.has(browserWindow)) {
+        browserWindow.webContents.send('devtools:toggle');
+      } else {
+        browserWindow.webContents.toggleDevTools();
+      }
     } else if (input?.key === 'F11') {
       event.preventDefault();
       if (browserWindow.isFullScreen()) {
@@ -2633,6 +2659,35 @@ ipcMain.handle('app:toggleDevTools', (event) => {
   return true;
 });
 
+ipcMain.handle('devtools:open-docked', (_event, payload) => {
+  const { targetWebContentsId, devToolsWebContentsId, x, y } = payload || {};
+  const targetWc = targetWebContentsId ? webContents.fromId(targetWebContentsId) : null;
+  const dtWc = devToolsWebContentsId ? webContents.fromId(devToolsWebContentsId) : null;
+  if (!targetWc || targetWc.isDestroyed() || !dtWc || dtWc.isDestroyed()) return false;
+  try {
+    if (targetWc.isDevToolsOpened()) targetWc.closeDevTools();
+    targetWc.setDevToolsWebContents(dtWc);
+    targetWc.openDevTools();
+    if (Number.isFinite(x) && Number.isFinite(y)) {
+      targetWc.inspectElement(Math.round(x), Math.round(y));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+});
+
+ipcMain.handle('devtools:close-docked', (_event, targetWebContentsId) => {
+  const targetWc = targetWebContentsId ? webContents.fromId(targetWebContentsId) : null;
+  if (!targetWc || targetWc.isDestroyed()) return false;
+  try {
+    targetWc.closeDevTools();
+    return true;
+  } catch {
+    return false;
+  }
+});
+
 // --- Widget Search Integration ---
 ipcMain.on('widget:search', (_event, { query }) => {
   const q = String(query ?? '').trim();
@@ -2922,6 +2977,71 @@ ipcMain.handle('app-redirect:request-from-client', (event, url, clientOrigin) =>
     return handleExternalAppRedirection(event.sender, url, clientOrigin);
   }
   return false;
+});
+
+function resolveWebDialog(requestId, result) {
+  const entry = pendingWebDialogs.get(requestId);
+  if (!entry || entry.resolved) return;
+  entry.resolved = true;
+  pendingWebDialogs.delete(requestId);
+  try {
+    entry.event.returnValue = result;
+  } catch { }
+}
+
+ipcMain.on('web-dialog:request', (event, payload) => {
+  const fallback = { confirmed: false, value: null };
+  const sender = event.sender;
+  const hostWin = getHostWindowFromContents(sender);
+  if (!hostWin || hostWin.isDestroyed() || pendingWebDialogs.size >= 8) {
+    event.returnValue = fallback;
+    return;
+  }
+
+  const reqType = ['alert', 'confirm', 'prompt'].includes(payload?.type) ? payload.type : 'alert';
+  const requestId = `webdlg-${++webDialogCounter}`;
+  pendingWebDialogs.set(requestId, {
+    event,
+    windowId: hostWin.id,
+    contentsId: sender.id,
+    resolved: false
+  });
+
+  const cancelPending = () => {
+    if (!pendingWebDialogs.has(requestId)) return;
+    resolveWebDialog(requestId, fallback);
+    if (!hostWin.isDestroyed()) {
+      hostWin.webContents.send('web-dialog:cancelled', requestId);
+    }
+  };
+
+  sender.once('destroyed', cancelPending);
+  hostWin.once('closed', cancelPending);
+
+  try {
+    if (hostWin.isMinimized()) hostWin.restore();
+    hostWin.webContents.send('web-dialog:open', {
+      requestId,
+      tabWebContentsId: sender.id,
+      type: reqType,
+      origin: String(payload?.origin || ''),
+      message: String(payload?.message || ''),
+      defaultValue: String(payload?.defaultValue || '')
+    });
+  } catch {
+    cancelPending();
+  }
+});
+
+ipcMain.on('web-dialog:respond', (event, payload) => {
+  const { requestId, confirmed, value } = payload || {};
+  const entry = pendingWebDialogs.get(requestId);
+  const senderWindow = BrowserWindow.fromWebContents(event.sender);
+  if (!entry || senderWindow?.id !== entry.windowId) return;
+  resolveWebDialog(requestId, {
+    confirmed: Boolean(confirmed),
+    value: value === undefined || value === null ? null : String(value)
+  });
 });
 
 

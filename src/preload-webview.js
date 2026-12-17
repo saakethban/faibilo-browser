@@ -1,4 +1,4 @@
-const { ipcRenderer, webFrame } = require('electron');
+const { ipcRenderer, webFrame, contextBridge } = require('electron');
 
 const isChallengeContext = () => {
   try {
@@ -406,7 +406,7 @@ const overrideScript = `
         if (url && typeof url === 'string') {
           const testUrl = url.toLowerCase();
           if (
-            /popads|popcash|exoclick|propeller|adsterra|clickadu|hilltopads|juicyads|revenuehits|monetag|admaven|richads|trafficstars|onclickads|clksite|realsrv|deloton|rollerads|evadav|clickaine|ezmob|bidgear|trafficjunky|adclick|click_id=|aff_id=|campaign_id=|pop_id=|\/popunder|\/popup/i.test(testUrl)
+            /popads|popcash|exoclick|propeller|adsterra|clickadu|hilltopads|juicyads|revenuehits|monetag|admaven|richads|trafficstars|onclickads|clksite|realsrv|deloton|rollerads|evadav|clickaine|ezmob|bidgear|trafficjunky|adclick|click_id=|aff_id=|campaign_id=|pop_id=|\\/popunder|\\/popup/i.test(testUrl)
           ) {
             console.warn('[Faibilo Shield] Blocked ad/tracker popup URL:', url);
             window.postMessage({ __faibilo__: true, action: 'popup-blocked', url }, '*');
@@ -438,7 +438,7 @@ const overrideScript = `
         
         const hasChrome = cleanBrands.some(b => /chrome|google chrome/i.test(b.brand));
         if (!hasChrome) {
-          const match = (navigator.userAgent || '').match(/Chrome\/([0-9]+)/);
+          const match = (navigator.userAgent || '').match(/Chrome\\/([0-9]+)/);
           const ver = match ? match[1] : '130';
           cleanBrands.unshift({ brand: 'Google Chrome', version: ver });
         }
@@ -454,12 +454,52 @@ const overrideScript = `
       }
     } catch {}
 
+    // Route webpage alert(), confirm(), and prompt() into Faibilo's in-browser UI
+    const bridgeDialog = typeof window.__faibiloDialogSync === 'function' ? window.__faibiloDialogSync : null;
+    if (bridgeDialog) {
+      const formatDialogMsg = (val) => {
+        if (val === undefined) return '';
+        try { return String(val); } catch { return ''; }
+      };
+
+      window.alert = function alert(message = '') {
+        bridgeDialog({
+          type: 'alert',
+          message: formatDialogMsg(message),
+          origin: window.location.origin
+        });
+      };
+
+      window.confirm = function confirm(message = '') {
+        const res = bridgeDialog({
+          type: 'confirm',
+          message: formatDialogMsg(message),
+          origin: window.location.origin
+        });
+        return Boolean(res && res.confirmed);
+      };
+
+      window.prompt = function prompt(message = '', defaultValue = '') {
+        const res = bridgeDialog({
+          type: 'prompt',
+          message: formatDialogMsg(message),
+          defaultValue: defaultValue === undefined || defaultValue === null ? '' : formatDialogMsg(defaultValue),
+          origin: window.location.origin
+        });
+        if (!res || !res.confirmed) return null;
+        return String(res.value ?? '');
+      };
+    }
+
     // Camouflage patched functions to return native [native code] signatures
     try {
       const nativeToString = Function.prototype.toString;
       const patchedFns = new WeakSet();
       if (window.open) patchedFns.add(window.open);
       if (window.Notification) patchedFns.add(window.Notification);
+      if (window.alert) patchedFns.add(window.alert);
+      if (window.confirm) patchedFns.add(window.confirm);
+      if (window.prompt) patchedFns.add(window.prompt);
 
       const customToString = function() {
         if (patchedFns.has(this)) {
@@ -473,6 +513,22 @@ const overrideScript = `
     } catch {}
   })();
 `;
+
+// Expose synchronous in-browser dialog bridge before running overrideScript
+try {
+  const sendWebDialogSync = (payload) => {
+    try {
+      return ipcRenderer.sendSync('web-dialog:request', payload);
+    } catch {
+      return { confirmed: false, value: null };
+    }
+  };
+  if (process.contextIsolated) {
+    contextBridge.exposeInMainWorld('__faibiloDialogSync', sendWebDialogSync);
+  } else {
+    window.__faibiloDialogSync = sendWebDialogSync;
+  }
+} catch {}
 
 // Inject into the main world context of the guest webview safely
 try {

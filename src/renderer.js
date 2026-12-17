@@ -99,6 +99,7 @@ const ICONS = {
   'wifi-off': '<line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
   'alert-circle': '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
   'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  'edit': '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>',
   'palette': '<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.563-2.512 5.563-5.563C21.437 6.438 17.203 2 12 2Z"/>'
 };
 
@@ -132,11 +133,17 @@ const appRedirectModal = $('#appRedirectModal');
 const appRedirectAppName = $('#appRedirectAppName');
 const appRedirectAppHighlight = $('#appRedirectAppHighlight');
 const appRedirectOrigin = $('#appRedirectOrigin');
-const appRedirectUrlText = $('#appRedirectUrlText');
-const appRedirectUrlBox = $('#appRedirectUrlBox');
 const appRedirectRememberCheck = $('#appRedirectRememberCheck');
 const appRedirectCancelBtn = $('#appRedirectCancelBtn');
 const appRedirectOpenBtn = $('#appRedirectOpenBtn');
+const webDialogModal = $('#webDialogModal');
+const webDialogIcon = $('#webDialogIcon');
+const webDialogKicker = $('#webDialogKicker');
+const webDialogTitle = $('#webDialogTitle');
+const webDialogMessage = $('#webDialogMessage');
+const webDialogInput = $('#webDialogInput');
+const webDialogCancelBtn = $('#webDialogCancelBtn');
+const webDialogOkBtn = $('#webDialogOkBtn');
 const ambientGlow = $('#ambientGlow');
 const mediaDisc = $('#mediaDisc');
 const mediaDiscThumb = $('#mediaDiscThumb');
@@ -223,6 +230,8 @@ let selectedScreenshareSourceId = null;
 let currentScreenshareTab = 'screens';
 let appRedirectQueue = [];
 let activeAppRedirect = null;
+let webDialogQueue = [];
+let activeWebDialog = null;
 let ambientSampleTimer = null;
 let browserInBackground = false;
 let pageThemeToken = 0;
@@ -1673,6 +1682,7 @@ function setActiveTab(id) {
   updateAmbientGlow();
   updatePageTheme();
   updateZoomMenuLabel();
+  if (typeof syncDockedInspectorOnTabSwitch === 'function') syncDockedInspectorOnTabSwitch(id);
 }
 
 function reopenClosedTab() {
@@ -1690,6 +1700,9 @@ function closeTab(id) {
   if (index === -1) return;
   const tab = tabs[index];
   if (tab.closing) return;
+  if (typeof devtoolsTargetTabId !== 'undefined' && devtoolsTargetTabId === id) {
+    closeDockedInspector?.();
+  }
   tab.closing = true;
   scheduleTabsRender();
 
@@ -2404,6 +2417,150 @@ function stopSidePanelResize() {
   document.removeEventListener('mouseup', stopSidePanelResize);
 }
 
+// --- Docked Half-Webview Inspector ---
+const devtoolsPanelEl = $('#devtoolsPanel');
+const devtoolsBodyEl = $('#devtoolsBody');
+const devtoolsTitleEl = $('#devtoolsTitle');
+const devtoolsCloseBtn = $('#devtoolsCloseBtn');
+const devtoolsResizeHandle = $('#devtoolsResizeHandle');
+let devtoolsWebview = null;
+let devtoolsTargetTabId = null;
+let devtoolsTargetWcId = null;
+let isResizingDevtools = false;
+let dtStartX = 0;
+let dtStartWidth = 0;
+
+function syncDockedInspectorOnTabSwitch(tabId) {
+  if (!devtoolsTargetTabId || devtoolsPanelEl?.classList.contains('hidden')) return;
+  const tab = tabs.find((t) => t.id === tabId);
+  if (!tab || tab.special || !tab.webview) {
+    closeDockedInspector();
+    return;
+  }
+  if (tab.id !== devtoolsTargetTabId) {
+    openDockedInspector(tab);
+  }
+}
+
+function closeDockedInspector() {
+  if (devtoolsTargetWcId) {
+    window.faibilo.closeDockedDevTools?.(devtoolsTargetWcId).catch(() => {});
+  }
+  devtoolsTargetTabId = null;
+  devtoolsTargetWcId = null;
+  browserArea.classList.remove('has-devtools');
+  devtoolsPanelEl?.classList.add('hidden');
+  if (devtoolsBodyEl) devtoolsBodyEl.innerHTML = '';
+  devtoolsWebview = null;
+}
+
+async function ensureDevtoolsWebviewReady() {
+  if (!devtoolsBodyEl) return null;
+  if (devtoolsWebview && devtoolsBodyEl.contains(devtoolsWebview)) {
+    try {
+      const id = devtoolsWebview.getWebContentsId?.();
+      if (id) return id;
+    } catch {}
+  }
+  devtoolsBodyEl.innerHTML = '';
+  const wv = document.createElement('webview');
+  wv.className = 'devtools-webview';
+  wv.src = 'about:blank';
+  devtoolsBodyEl.appendChild(wv);
+  devtoolsWebview = wv;
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      try {
+        resolve(wv.getWebContentsId());
+      } catch {
+        resolve(null);
+      }
+    };
+    wv.addEventListener('dom-ready', finish, { once: true });
+    setTimeout(finish, 1200);
+  });
+}
+
+async function openDockedInspector(targetTab = activeTab(), inspectCoords = null) {
+  if (!targetTab || targetTab.special || !targetTab.webview) {
+    window.faibilo.toggleDevTools?.();
+    return;
+  }
+  let targetWcId = null;
+  try {
+    targetWcId = targetTab.webview.getWebContentsId?.();
+  } catch {}
+  if (!targetWcId) return;
+
+  if (targetTab.id !== activeTabId) setActiveTab(targetTab.id);
+
+  devtoolsTargetTabId = targetTab.id;
+  devtoolsTargetWcId = targetWcId;
+  if (devtoolsTitleEl) {
+    devtoolsTitleEl.textContent = targetTab.title ? `Inspector — ${targetTab.title}` : 'Inspector';
+  }
+  if (!browserArea.style.getPropertyValue('--devtools-width')) {
+    browserArea.style.setProperty('--devtools-width', '50%');
+  }
+  browserArea.classList.add('has-devtools');
+  devtoolsPanelEl?.classList.remove('hidden');
+
+  const dtWcId = await ensureDevtoolsWebviewReady();
+  if (!dtWcId || devtoolsTargetWcId !== targetWcId) return;
+  await window.faibilo.openDockedDevTools?.({
+    targetWebContentsId: targetWcId,
+    devToolsWebContentsId: dtWcId,
+    x: inspectCoords?.x,
+    y: inspectCoords?.y
+  });
+}
+
+function toggleDockedInspector() {
+  const tab = activeTab();
+  if (devtoolsPanelEl && !devtoolsPanelEl.classList.contains('hidden') && devtoolsTargetTabId === tab?.id) {
+    closeDockedInspector();
+    return;
+  }
+  openDockedInspector(tab);
+}
+
+devtoolsCloseBtn?.addEventListener('click', closeDockedInspector);
+
+devtoolsResizeHandle?.addEventListener('mousedown', (event) => {
+  if (!devtoolsPanelEl) return;
+  isResizingDevtools = true;
+  dtStartX = event.clientX;
+  dtStartWidth = devtoolsPanelEl.getBoundingClientRect().width;
+  devtoolsResizeHandle.classList.add('resizing');
+  tabs.forEach((t) => { if (t.webview) t.webview.style.pointerEvents = 'none'; });
+  if (devtoolsWebview) devtoolsWebview.style.pointerEvents = 'none';
+  document.addEventListener('mousemove', handleDevtoolsResize);
+  document.addEventListener('mouseup', stopDevtoolsResize);
+  event.preventDefault();
+});
+
+function handleDevtoolsResize(event) {
+  if (!isResizingDevtools) return;
+  const areaWidth = browserArea.getBoundingClientRect().width || window.innerWidth;
+  const dx = dtStartX - event.clientX;
+  const clamped = Math.max(260, Math.min(areaWidth * 0.78, dtStartWidth + dx));
+  browserArea.style.setProperty('--devtools-width', `${Math.round(clamped)}px`);
+}
+
+function stopDevtoolsResize() {
+  if (!isResizingDevtools) return;
+  isResizingDevtools = false;
+  devtoolsResizeHandle?.classList.remove('resizing');
+  tabs.forEach((t) => { if (t.webview) t.webview.style.pointerEvents = 'auto'; });
+  if (devtoolsWebview) devtoolsWebview.style.pointerEvents = 'auto';
+  document.removeEventListener('mousemove', handleDevtoolsResize);
+  document.removeEventListener('mouseup', stopDevtoolsResize);
+}
+
 function renderFavoriteSuggestions() {
   const grid = $('#favoriteSuggestionsGrid');
   if (!grid) return;
@@ -3105,9 +3262,7 @@ function handleShortcutInput(input, event) {
   }
   if (key === 'f12') {
     event.preventDefault();
-    const tab = activeTab();
-    if (tab?.webview?.openDevTools) tab.webview.openDevTools();
-    else window.faibilo.toggleDevTools();
+    toggleDockedInspector();
     return true;
   }
   if (!input?.control && !input?.meta && !event?.ctrlKey && !event?.metaKey) return false;
@@ -3411,8 +3566,6 @@ function showNextAppRedirect() {
   if (appRedirectAppName) appRedirectAppName.textContent = activeAppRedirect.appName || 'Application';
   if (appRedirectAppHighlight) appRedirectAppHighlight.textContent = activeAppRedirect.appName || 'application';
   if (appRedirectOrigin) appRedirectOrigin.textContent = activeAppRedirect.origin || 'This site';
-  if (appRedirectUrlText) appRedirectUrlText.textContent = activeAppRedirect.url || '';
-  if (appRedirectUrlBox) appRedirectUrlBox.title = activeAppRedirect.url || '';
   if (appRedirectRememberCheck) appRedirectRememberCheck.checked = false;
   appRedirectModal?.classList.remove('hidden');
   appRedirectOpenBtn?.focus();
@@ -3445,6 +3598,90 @@ function cancelAppRedirect(requestId) {
     return;
   }
   appRedirectQueue = appRedirectQueue.filter((req) => req.requestId !== requestId);
+}
+
+function showNextWebDialog() {
+  if (activeWebDialog || !webDialogQueue.length) return;
+  activeWebDialog = webDialogQueue.shift();
+
+  if (activeWebDialog.tabWebContentsId) {
+    const sourceTab = tabs.find((t) => {
+      try {
+        return t.webview && typeof t.webview.getWebContentsId === 'function' && t.webview.getWebContentsId() === activeWebDialog.tabWebContentsId;
+      } catch {
+        return false;
+      }
+    });
+    if (sourceTab && sourceTab.id !== activeTabId) {
+      setActiveTab(sourceTab.id);
+    }
+  }
+
+  const type = activeWebDialog.type || 'alert';
+
+  if (type === 'prompt') {
+    setIcon(webDialogIcon, 'edit');
+    if (webDialogKicker) webDialogKicker.textContent = 'Site Prompt';
+    if (webDialogTitle) webDialogTitle.textContent = 'Enter a value';
+    webDialogInput?.classList.remove('hidden');
+    if (webDialogInput) webDialogInput.value = activeWebDialog.defaultValue || '';
+    webDialogCancelBtn?.classList.remove('hidden');
+    if (webDialogCancelBtn) webDialogCancelBtn.textContent = 'Cancel';
+    if (webDialogOkBtn) webDialogOkBtn.textContent = 'OK';
+  } else if (type === 'confirm') {
+    setIcon(webDialogIcon, 'shield-alert');
+    if (webDialogKicker) webDialogKicker.textContent = 'Confirm';
+    if (webDialogTitle) webDialogTitle.textContent = 'Confirm action?';
+    webDialogInput?.classList.add('hidden');
+    webDialogCancelBtn?.classList.remove('hidden');
+    if (webDialogCancelBtn) webDialogCancelBtn.textContent = 'Cancel';
+    if (webDialogOkBtn) webDialogOkBtn.textContent = 'Confirm';
+  } else {
+    setIcon(webDialogIcon, 'alert-circle');
+    if (webDialogKicker) webDialogKicker.textContent = 'Notice';
+    if (webDialogTitle) webDialogTitle.textContent = 'Page message';
+    webDialogInput?.classList.add('hidden');
+    webDialogCancelBtn?.classList.add('hidden');
+    if (webDialogOkBtn) webDialogOkBtn.textContent = 'OK';
+  }
+
+  if (webDialogMessage) webDialogMessage.textContent = activeWebDialog.message || '';
+  webDialogModal?.classList.remove('hidden');
+  if (type === 'prompt' && webDialogInput) {
+    webDialogInput.focus();
+    webDialogInput.select();
+  } else {
+    webDialogOkBtn?.focus();
+  }
+}
+
+function answerWebDialog(confirmed) {
+  if (!activeWebDialog) return;
+  const req = activeWebDialog;
+  const value = req.type === 'prompt' ? (webDialogInput?.value ?? '') : null;
+  activeWebDialog = null;
+  webDialogModal?.classList.add('hidden');
+  try {
+    window.faibilo.respondToWebDialog?.({
+      requestId: req.requestId,
+      confirmed: Boolean(confirmed),
+      value: confirmed ? value : null
+    });
+  } catch (err) {
+    console.error('Error responding to web dialog:', err);
+  } finally {
+    showNextWebDialog();
+  }
+}
+
+function cancelWebDialog(requestId) {
+  if (activeWebDialog?.requestId === requestId) {
+    activeWebDialog = null;
+    webDialogModal?.classList.add('hidden');
+    showNextWebDialog();
+    return;
+  }
+  webDialogQueue = webDialogQueue.filter((req) => req.requestId !== requestId);
 }
 
 $('#omniboxForm').addEventListener('submit', (event) => {
@@ -3764,6 +4001,21 @@ window.faibilo.onAppRedirectRequested?.((request) => {
 });
 window.faibilo.onAppRedirectCancelled?.(cancelAppRedirect);
 
+webDialogCancelBtn?.addEventListener('click', () => answerWebDialog(false));
+webDialogOkBtn?.addEventListener('click', () => answerWebDialog(true));
+webDialogInput?.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    answerWebDialog(true);
+  }
+});
+
+window.faibilo.onWebDialogOpen?.((request) => {
+  webDialogQueue.push(request);
+  showNextWebDialog();
+});
+window.faibilo.onWebDialogCancelled?.(cancelWebDialog);
+
 if (window.faibilo.onNotificationClicked) {
   window.faibilo.onNotificationClicked(({ guestId }) => {
     if (!guestId) return;
@@ -3781,12 +4033,28 @@ if (window.faibilo.onNotificationClicked) {
   });
 }
 window.faibilo.onOpenUrlInTab((url) => createTab(url));
+window.faibilo.onDevToolsToggle?.(() => toggleDockedInspector());
+window.faibilo.onDevToolsInspectRequest?.(({ tabWebContentsId, x, y } = {}) => {
+  const targetTab = tabs.find((t) => {
+    try {
+      return t.webview && typeof t.webview.getWebContentsId === 'function' && t.webview.getWebContentsId() === tabWebContentsId;
+    } catch {
+      return false;
+    }
+  }) || activeTab();
+  openDockedInspector(targetTab, { x, y });
+});
 window.faibilo.onDownloadStarted(updateDownload);
 window.faibilo.onDownloadUpdated(updateDownload);
 window.faibilo.onDownloadDone(updateDownload);
 
 window.addEventListener('keydown', (event) => handleShortcutInput(event, event));
 window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && activeWebDialog) {
+    event.preventDefault();
+    answerWebDialog(activeWebDialog.type === 'alert');
+    return;
+  }
   if (event.key === 'Escape' && activeScreenshare) {
     answerScreenshare(false);
     return;
@@ -5066,11 +5334,31 @@ function initTour() {
   }
 }
 
+let introHideTimer = null;
+let introRemoveTimer = null;
+
+function playIntroTitle() {
+  const intro = document.getElementById('faibiloIntro');
+  if (!intro) return;
+  if (introHideTimer) clearTimeout(introHideTimer);
+  if (introRemoveTimer) clearTimeout(introRemoveTimer);
+  intro.classList.remove('hidden', 'is-leaving');
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const holdMs = reducedMotion ? 650 : 2300;
+  introHideTimer = setTimeout(() => {
+    intro.classList.add('is-leaving');
+    introRemoveTimer = setTimeout(() => {
+      intro.classList.add('hidden');
+    }, 640);
+  }, holdMs);
+}
+
 function initApp() {
   paintStaticIcons();
   sanitizeStoredPages();
   sanitizeFavoriteApps();
   applyAppearance();
+  playIntroTitle();
   renderLibrary();
   renderBookmarksBar();
   renderFavorites();
